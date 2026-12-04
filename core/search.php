@@ -611,7 +611,14 @@ class search
 		$sql_array['FROM'] = array(
 			$this->images_table	=> 'i'
 		);
-		$sql_array['WHERE'] = $this->db->sql_in_set('image_album_id', $this->gallery_auth->acl_album_ids('i_view'), false, true) . ' and image_rate_avg <> 0';
+		$exclude_albums = $this->gallery_auth->get_exclude_zebra();
+		// Guests share one user id, so none of them owns a waiting image.
+		$user_id = !empty($this->user->data['is_registered']) ? (int) $this->user->data['user_id'] : 0;
+		$sql_array['WHERE'] = 'image_rate_avg <> 0
+			AND image_status <> ' . (int) \phpbbgallery\core\block::STATUS_ORPHAN . '
+			AND ((' . $this->db->sql_in_set('image_album_id', array_diff($this->gallery_auth->acl_album_ids('i_view'), $exclude_albums), false, true) . '
+					AND (image_status <> ' . (int) \phpbbgallery\core\block::STATUS_UNAPPROVED . ' OR image_user_id = ' . $user_id . '))
+				OR ' . $this->db->sql_in_set('image_album_id', array_diff($this->gallery_auth->acl_album_ids('m_status'), $exclude_albums), false, true) . ')';
 		$sql_array['SELECT'] = 'COUNT(image_id) as count';
 		$sql = $this->db->sql_build_query('SELECT', $sql_array);
 		$result = $this->db->sql_query($sql);
