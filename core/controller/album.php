@@ -459,6 +459,14 @@ class album
 		$album_id = (int) $album_id;
 		$this->language->add_lang(array('gallery'), 'phpbbgallery/core');
 
+		try
+		{
+			$this->loader->load($album_id);
+		}
+		catch (\Exception $e)
+		{
+			throw new \phpbb\exception\http_exception(404, 'ALBUM_NOT_EXIST');
+		}
 		$album_data = $this->loader->get($album_id);
 
 		$this->check_permissions($album_id, $album_data['album_user_id'], $album_data['album_auth_access']);
