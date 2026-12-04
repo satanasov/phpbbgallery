@@ -930,6 +930,10 @@ class image
 			{
 				$errors[] = $this->language->lang('MISSING_IMAGE_NAME');
 			}
+			if (utf8_strlen($sql_ary['image_name']) > 255)
+			{
+				$errors[] = $this->language->lang('IMAGE_NAME_TOO_LONG');
+			}
 
 			if (!$this->gallery_config->get('allow_comments') || !$this->gallery_config->get('comment_user_control'))
 			{

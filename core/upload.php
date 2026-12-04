@@ -454,6 +454,12 @@ class upload
 			'image_time'				=> time() + $this->file_count,
 		);
 		$new_image_name = utf8_encode_ucr($this->get_name());
+		if (utf8_strlen($new_image_name) > 255)
+		{
+			// The image keeps the name taken from the file.
+			$this->new_error($this->language->lang('UPLOAD_ERROR', $this->image_data[$image_id]['image_name'], $this->language->lang('IMAGE_NAME_TOO_LONG')));
+			$new_image_name = '';
+		}
 		if (($new_image_name != '') && ($new_image_name != $this->image_data[$image_id]['image_name']))
 		{
 			$sql_ary = array_merge($sql_ary, array(

@@ -149,6 +149,7 @@ $lang = array_merge($lang, array(
 	'IMAGE_INSERTED'					=> 'Immagine inserita',
 	'IMAGE_LOCKED'						=> 'Spiacente, quest’immagine è bloccata. Non si può più commentare quest’immagine.',
 	'IMAGE_NAME'						=> 'Nome immagine',
+	'IMAGE_NAME_TOO_LONG'				=> 'Il nome dell’immagine è troppo lungo.',
 	'IMAGE_NOT_EXIST'					=> 'Quest’immagine non esiste.',
 	'IMAGE_NOT_APPROVED'				=> 'Per approvazione',
 	'IMAGE_PCT'							=> '%.2f%% di tutte le immagini',

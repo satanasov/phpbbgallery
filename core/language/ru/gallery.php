@@ -142,6 +142,7 @@ $lang = array_merge($lang, array(
 	'IMAGE_INSERTED'				=> 'Фото вставлено',
 	'IMAGE_LOCKED'					=> 'Фото блокировано. Вы не можете оставлять к нему комментарии.',
 	'IMAGE_NAME'					=> 'Название',
+	'IMAGE_NAME_TOO_LONG'			=> 'Слишком длинное название фотографии.',
 	'IMAGE_NOT_EXIST'				=> 'Фото не найдено.',
 	'IMAGE_NOT_APPROVED'			=> 'На утверждение',
 	'IMAGE_PCT'						=> '%.2f%% всех фотографий',

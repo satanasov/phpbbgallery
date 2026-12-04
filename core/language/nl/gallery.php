@@ -149,6 +149,7 @@ $lang = array_merge($lang, array(
 	'IMAGE_INSERTED'               => 'Afbeelding ingevoerd',
 	'IMAGE_LOCKED'                 => 'Sorry, deze afbeelding is gesloten. Je kan geen reacties meer plaatsen op deze afbeelding.',
 	'IMAGE_NAME'                   => 'Afbeeldingsnaam',
+	'IMAGE_NAME_TOO_LONG'          => 'De naam van de afbeelding is te lang.',
 	'IMAGE_NOT_EXIST'              => 'Deze afbeelding bestaat niet.',
 	'IMAGE_NOT_APPROVED'           => 'Ter goedkeuring',
 	'IMAGE_PCT'                    => '%.2f%% van alle afbeeldingen',

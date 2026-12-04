@@ -165,6 +165,7 @@ $lang = array_merge($lang, array(
 	'IMAGE_INSERTED'					=> 'Image insérée',
 	'IMAGE_LOCKED'						=> 'Désolé, cette image est verrouillée. Vous ne pouvez pas publier de commentaires sur cette image.',
 	'IMAGE_NAME'						=> 'Nom de l’image',
+	'IMAGE_NAME_TOO_LONG'				=> 'Le nom de l’image est trop long.',
 	'IMAGE_NOT_EXIST'					=> 'Cette image n’existe pas.',
 	'IMAGE_NOT_APPROVED'				=> 'Pour approbation',
 	'IMAGE_PCT'							=> '%.2f%% de toutes les images',

@@ -149,6 +149,7 @@ $lang = array_merge($lang, array(
 	'IMAGE_INSERTED'               => 'Bild eingefügt',
 	'IMAGE_LOCKED'                 => 'Entschuldigung, aber dieses Bild wurde gesperrt. Du kannst für dieses Bild keine Kommentare mehr abgeben.',
 	'IMAGE_NAME'                   => 'Bildname',
+	'IMAGE_NAME_TOO_LONG'          => 'Der Name des Bildes ist zu lang.',
 	'IMAGE_NOT_EXIST'              => 'Dieses Bild existiert nicht',
 	'IMAGE_NOT_APPROVED'           => 'Wartet auf Freigabe',
 	'IMAGE_PCT'                    => '%.2f%% aller Bilder',
