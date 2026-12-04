@@ -69,22 +69,22 @@ class core_report_test extends core_base
             'report_note' => 'Test note',
         ];
 
-        $this->db->expects($this->at(0))
+        $this->db->expects($this->once())
             ->method('sql_build_array')
             ->with('INSERT', $this->arrayHasKey('report_album_id'))
             ->willReturn('(sql_array)');
 
-        $this->db->expects($this->at(1))
+        $queries = [];
+        $this->db->expects($this->exactly(2))
             ->method('sql_query')
-            ->with($this->stringContains('INSERT INTO phpbb_gallery_reports'));
+            ->willReturnCallback(function ($sql) use (&$queries) {
+                $queries[] = $sql;
+                return true;
+            });
 
-        $this->db->expects($this->at(2))
+        $this->db->expects($this->once())
             ->method('sql_nextid')
             ->willReturn(123);
-
-        $this->db->expects($this->at(3))
-            ->method('sql_query')
-            ->with($this->stringContains('UPDATE phpbb_gallery_images'));
 
         $this->gallery_log->expects($this->once())
             ->method('add_log')
@@ -97,6 +97,11 @@ class core_report_test extends core_base
             );
 
         $this->report->add($data);
+
+        $this->assertCount(2, $queries);
+        $this->assertStringContainsString('INSERT INTO phpbb_gallery_reports (sql_array)', $queries[0]);
+        $this->assertStringContainsString('UPDATE phpbb_gallery_images', $queries[1]);
+        $this->assertSame(1, preg_match('/image_reported = 123\s+WHERE image_id = 2/', $queries[1]));
     }
 
     public function test_add_report_missing_data_returns_early()
