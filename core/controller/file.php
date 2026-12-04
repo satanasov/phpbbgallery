@@ -476,15 +476,19 @@ class file
 			//add one extra array - current phpbb domain
 			$haystack[] = $this->config['server_name'];
 			$referrer = $this->request->server('HTTP_REFERER', '');
-			$not_hl = false;
+			// Compare the host of the referrer, so another site cannot pass by naming an allowed domain in its URL.
+			$referrer_host = strtolower((string) parse_url(htmlspecialchars_decode($referrer), PHP_URL_HOST));
+			$not_hl = empty($referrer);
 			foreach ($haystack as $var)
 			{
-				if (!empty($var))
+				$var = strtolower(trim($var));
+				if (strpos($var, '://') !== false)
 				{
-					if (strpos($referrer, $var) > 0 || empty($referrer))
-					{
-						$not_hl = true;
-					}
+					$var = (string) parse_url($var, PHP_URL_HOST);
+				}
+				if ($var !== '' && ($referrer_host === $var || substr($referrer_host, -strlen('.' . $var)) === '.' . $var))
+				{
+					$not_hl = true;
 				}
 			}
 			if (!$not_hl)
