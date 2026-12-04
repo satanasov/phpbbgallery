@@ -626,7 +626,7 @@ class moderate
 		$image_data = $this->image->get_image_data($image_id);
 		if (!$image_data)
 		{
-			trigger_error('NO_IMAGE');
+			throw new \phpbb\exception\http_exception(404, 'INVALID_IMAGE');
 		}
 		$album_data = $this->album->get_info($image_data['image_album_id']);
 		$this->gallery_auth->load_user_permissions($this->user->data['user_id']);
