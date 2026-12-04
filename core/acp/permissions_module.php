@@ -1050,6 +1050,8 @@ class permissions_module
 
 			if (confirm_box(true))
 			{
+				// The source album may have no permissions yet.
+				$perm_data = array();
 				$sql = 'SELECT *
 					FROM ' . $permissions_table . '
 					WHERE perm_album_id = ' . (int) $src;
