@@ -957,7 +957,7 @@ class main_module
 		$target = $db->sql_fetchrow($result);
 		$db->sql_freeresult($result);
 
-		if (!sizeof($target))
+		if (!$target)
 		{
 			// The album is already on top or bottom
 			return false;
