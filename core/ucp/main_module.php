@@ -792,10 +792,18 @@ class main_module
 			// We have all image_ids in $deleted_images which are deleted.
 			// Aswell as the album_ids in $deleted_albums.
 			// So now drop the comments, ratings, images and albums.
+			$phpbb_gallery_notification = $phpbb_container->get('phpbbgallery.core.notification');
 			if (!empty($deleted_images))
 			{
+				$phpbb_gallery_rating = $phpbb_container->get('phpbbgallery.core.rating');
+				$phpbb_gallery_rating->loader(0);
+				$phpbb_gallery_rating->delete_ratings($deleted_images);
+				$phpbb_container->get('phpbbgallery.core.comment')->delete_images($deleted_images);
+				$phpbb_container->get('phpbbgallery.core.report')->delete_images($deleted_images);
+				$phpbb_gallery_notification->delete_images($deleted_images);
 				$phpbb_gallery_image->delete_images($deleted_images, $filenames);
 			}
+			$phpbb_gallery_notification->delete_albums($deleted_albums);
 
 			$sql = 'DELETE FROM ' . $albums_table . '
 				WHERE ' . $db->sql_in_set('album_id', $deleted_albums);
