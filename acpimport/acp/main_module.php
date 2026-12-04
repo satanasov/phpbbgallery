@@ -40,7 +40,7 @@ class main_module
 		$import_schema = $request->variable('import_schema', '');
 		$images = $request->variable('images', array(''), true);
 
-		$submit = (isset($_POST['submit'])) ? true : ((empty($images)) ? false : true);
+		$submit = ($request->is_set_post('submit')) ? true : ((empty($images)) ? false : true);
 
 		if ($import_schema)
 		{
@@ -315,7 +315,7 @@ class main_module
 			}
 
 			$album_id = $request->variable('album_id', 0);
-			if (isset($_POST['users_pega']))
+			if ($request->is_set_post('users_pega'))
 			{
 				$image_user =  $phpbb_container->get('phpbbgallery.core.user');
 				$image_user->set_user_id($user_row['user_id']);
