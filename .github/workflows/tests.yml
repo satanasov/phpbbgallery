@@ -245,11 +245,30 @@ jobs:
               run: mkdir -p phpBB/ext/$EXTNAME/.github && cp .github/phpunit* $_
               working-directory: ./phpBB3
 
+            - name: Limit code coverage to the extension
+              if: matrix.php == '7.3'
+              env:
+                  DB: ${{steps.database-type.outputs.db}}
+              run: sed -i "/<\/php>/r phpBB/ext/$EXTNAME/.github/coverage-filter.xml" phpBB/ext/$EXTNAME/.github/phpunit-$DB-github.xml
+              working-directory: ./phpBB3
+
             - name: Run unit tests
               env:
                   DB: ${{steps.database-type.outputs.db}}
-              run: phpBB/vendor/bin/phpunit --configuration phpBB/ext/$EXTNAME/.github/phpunit-$DB-github.xml --bootstrap ./tests/bootstrap.php --exclude functional,functional1
+                  COVERAGE: ${{ matrix.php == '7.3' && '--coverage-clover clover.xml' || '' }}
+              run: phpBB/vendor/bin/phpunit --configuration phpBB/ext/$EXTNAME/.github/phpunit-$DB-github.xml --bootstrap ./tests/bootstrap.php --exclude functional,functional1 $COVERAGE
               working-directory: ./phpBB3
+
+            - name: Send code coverage to Scrutinizer
+              if: matrix.php == '7.3'
+              continue-on-error: true
+              env:
+                  REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+                  REPOSITORY: g/${{ github.repository }}
+              run: |
+                  wget -q https://scrutinizer-ci.com/ocular.phar
+                  php ocular.phar code-coverage:upload --format=php-clover --revision="$REVISION" --repository="$REPOSITORY" ../../../clover.xml
+              working-directory: ./phpBB3/phpBB/ext/${{ env.EXTNAME }}
     # END MySQL and MariaDB Job
 
     # START PostgreSQL Job

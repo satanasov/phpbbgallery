@@ -1,0 +1,16 @@
+	<filter>
+		<whitelist>
+			<directory suffix=".php">../</directory>
+			<exclude>
+				<directory>../tests/</directory>
+				<directory>../core/language/</directory>
+				<directory>../core/migrations/</directory>
+				<directory>../acpcleanup/language/</directory>
+				<directory>../acpcleanup/migrations/</directory>
+				<directory>../acpimport/language/</directory>
+				<directory>../acpimport/migrations/</directory>
+				<directory>../exif/language/</directory>
+				<directory>../exif/migrations/</directory>
+			</exclude>
+		</whitelist>
+	</filter>
