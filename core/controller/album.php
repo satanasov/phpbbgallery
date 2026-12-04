@@ -279,15 +279,6 @@ class album
 			$this->db->sql_freeresult($result);
 		}
 
-		if (in_array($sort_key, array('r', 'ra')))
-		{
-			$sql_help_sort = ', image_id ' . (($sort_dir == 'd') ? 'ASC' : 'DESC');
-		}
-		else
-		{
-			$sql_help_sort = ', image_id ' . (($sort_dir == 'd') ? 'DESC' : 'ASC');
-		}
-
 		$limit_days = array();
 		$sort_by_text = array(
 			't'  => $this->language->lang('TIME'),
@@ -315,6 +306,27 @@ class album
 			$sort_by_sql['c'] = 'image_comments';
 			$sort_by_text['lc'] = $this->language->lang('NEW_COMMENT');
 			$sort_by_sql['lc'] = 'image_last_comment';
+		}
+		// A running contest keeps its order and its uploaders hidden until the end.
+		if (!empty($album_data['contest_marked']) && !$this->auth->acl_check('m_status', $album_id, $album_owner_id))
+		{
+			unset($sort_by_text['ra'], $sort_by_sql['ra'], $sort_by_text['r'], $sort_by_sql['r'], $sort_by_text['u'], $sort_by_sql['u']);
+		}
+		if (!isset($sort_by_sql[$sort_key]))
+		{
+			$sort_key = 't';
+		}
+		if (!in_array($sort_dir, array('a', 'd'), true))
+		{
+			$sort_dir = 'd';
+		}
+		if (in_array($sort_key, array('r', 'ra')))
+		{
+			$sql_help_sort = ', image_id ' . (($sort_dir == 'd') ? 'ASC' : 'DESC');
+		}
+		else
+		{
+			$sql_help_sort = ', image_id ' . (($sort_dir == 'd') ? 'DESC' : 'ASC');
 		}
 		gen_sort_selects($limit_days, $sort_by_text, $sort_days, $sort_key, $sort_dir, $s_limit_days, $s_sort_key, $s_sort_dir, $u_sort_param);
 		$sql_sort_order = $sort_by_sql[$sort_key] . ' ' . (($sort_dir == 'd') ? 'DESC' : 'ASC');
