@@ -356,7 +356,7 @@ class upload
 
 				if (!$this->user->data['is_registered'])
 				{
-					$username = $this->request->variable('username', $this->user->data['username']);
+					$username = $this->request->variable('username', $this->user->data['username'], true);
 					if (!function_exists('validate_username'))
 					{
 						$this->url->_include(array('functions_user'), 'phpbb');
@@ -364,7 +364,7 @@ class upload
 					if ($result = validate_username($username))
 					{
 						$this->language->add_lang('ucp');
-						$error_array[] = $this->language->lang($result . '_USERNAME');
+						$process->new_error($this->language->lang($result . '_USERNAME'));
 					}
 					else
 					{
