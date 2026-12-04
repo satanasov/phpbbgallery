@@ -132,7 +132,6 @@ $lang = array_merge($lang, array(
 	'DESC_TOO_LONG'					=> 'Votre description est trop longue.',
 	'DESCRIPTION_LENGTH'			=> 'Saisissez votre description ici. Elle ne peut pas contenir plus de <strong>%d</strong> caractères.',
 	'DETAILS'						=> 'Détails',
-	'DISALLOWED_EXTENSION'			=> 'L’extension de cette image n’est pas autorisée.',
 	'DO_NOT_RATE_IMAGE'				=> 'Ne pas noter l’image',
 
 	'EDIT_COMMENT'					=> 'Modifier le commentaire',
@@ -153,6 +152,7 @@ $lang = array_merge($lang, array(
 
 	'GALLERY_IMAGE'					=> 'Image',
 	'GALLERY_IMAGES'				=> 'Images',
+	'GALLERY_TOOLS'				=> 'Outils de la galerie',
 	'GALLERY_VIEWS'					=> 'Vues',
 
 	'IGNORE_NOTUPTODATE_MESSAGE'		=> 'Rappelez-le moi dans une semaine',
@@ -165,6 +165,7 @@ $lang = array_merge($lang, array(
 	'IMAGE_INSERTED'					=> 'Image insérée',
 	'IMAGE_LOCKED'						=> 'Désolé, cette image est verrouillée. Vous ne pouvez pas publier de commentaires sur cette image.',
 	'IMAGE_NAME'						=> 'Nom de l’image',
+	'IMAGE_NAME_TOO_LONG'				=> 'Le nom de l’image est trop long.',
 	'IMAGE_NOT_EXIST'					=> 'Cette image n’existe pas.',
 	'IMAGE_NOT_APPROVED'				=> 'Pour approbation',
 	'IMAGE_PCT'							=> '%.2f%% de toutes les images',
@@ -212,6 +213,9 @@ $lang = array_merge($lang, array(
 	'NO_IMAGES_FOUND'				=> 'Aucune image trouvée.',
 	'NO_NEW_IMAGES'					=> 'Aucune nouvelle image',
 	'NO_IMAGES_LONG'				=> 'Il n’y a aucune image dans cet album.',
+	'NO_CONTEST'					=> 'Le concours de cet album est introuvable.',
+	'NO_MIMETYPE_MATCHED'			=> 'Le type du fichier image n’a pas pu être déterminé.',
+	'NO_EXTENSION_MATCHED'			=> 'L’extension du fichier image n’est pas prise en charge.',
 	'NOT_ALLOWED_FILE_TYPE'			=> 'Ce type de fichier n’est pas autorisé.',
 	'NOT_RATED'						=> 'Aucune note',
 
@@ -380,11 +384,13 @@ $lang = array_merge($lang, array(
 		2	=> 	'%s images déplacées',
 	),
 
-	'QUICK_MOD'	=> 'Sélectionner l’action du modérateur',
-	'WRONG_FILESIZE'	=> 'L’image est plus lourde que la limite de poids autorisée.',
+	'GALLERY_QUICK_MOD'	=> 'Sélectionner l’action du modérateur',
 	'UNREAD_IMAGES'		=> 'Unviewed images',
 	'NO_UNREAD_IMAGES'	=> 'No unviewed images',
 
 	// Versions 1.2.1 additions
 	'GALLERY_DROP'		=> 'Déposez vos images ici',
+	'GALLERY_UPLOAD_CANCEL' => 'Annuler',
+	'GALLERY_UPLOAD_START'  => 'Démarrer',
+	'UPLOAD_TO_ALBUM'       => 'Téléverser vers « %s »',
 ));

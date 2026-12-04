@@ -170,7 +170,7 @@ class upload
 				$this->misc->not_authorised($album_backlink, $album_loginlink, 'LOGIN_EXPLAIN_UPLOAD');
 			}
 		}
-		$page_title = 'Upload to "' . $album_data['album_name'] . '"';
+		$page_title = $this->language->lang('UPLOAD_TO_ALBUM', $album_data['album_name']);
 
 		// Before all
 		if (!$this->check_fs())
@@ -179,11 +179,20 @@ class upload
 		}
 		$submit = $this->request->variable('submit', false);
 		$mode = $this->request->variable('mode', 'upload');
+		// The second step is only reached by submitting the first one, or its own form.
+		if ($mode !== 'upload_edit' || !$submit)
+		{
+			$mode = 'upload';
+		}
 		// So let's see if we have AJAX and use jQuery shit.
 		// We are going to use ajax upload only for registered users.
 		// Anons should suffer.
 		if ($this->request->is_ajax() && $this->user->data['is_registered'])
 		{
+			if (!check_form_key('gallery'))
+			{
+				trigger_error('FORM_INVALID');
+			}
 			// So we use ajax request to upload (so we are going to copy some functions from other upload
 			// Upload Quota Check
 			// 1. Check album-configuration Quota
@@ -352,7 +361,7 @@ class upload
 
 				if (!$this->user->data['is_registered'])
 				{
-					$username = $this->request->variable('username', $this->user->data['username']);
+					$username = $this->request->variable('username', $this->user->data['username'], true);
 					if (!function_exists('validate_username'))
 					{
 						$this->url->_include(array('functions_user'), 'phpbb');
@@ -360,7 +369,7 @@ class upload
 					if ($result = validate_username($username))
 					{
 						$this->language->add_lang('ucp');
-						$error_array[] = $this->language->lang($result . '_USERNAME');
+						$process->new_error($this->language->lang($result . '_USERNAME'));
 					}
 					else
 					{
@@ -376,9 +385,13 @@ class upload
 					{
 						$process->upload_file($count);
 					}
+					else
+					{
+						$process->quota_error();
+					}
 				}
 
-				if (!$process->uploaded_files)
+				if (!$process->uploaded_files && empty($process->errors))
 				{
 					$process->new_error($this->language->lang('UPLOAD_NO_FILE'));
 				}
@@ -487,7 +500,7 @@ class upload
 				$description_array = $this->request->variable('message', array(''), true);
 				foreach ($description_array as $var)
 				{
-					if (strlen($var) > $this->gallery_config->get('description_length'))
+					if (utf8_strlen($var) > $this->gallery_config->get('description_length'))
 					{
 						trigger_error($this->language->lang('DESC_TOO_LONG'));
 					}

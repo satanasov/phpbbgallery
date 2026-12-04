@@ -116,7 +116,6 @@ $lang = array_merge($lang, array(
 	'DESC_TOO_LONG'           => 'Your description is too long',
 	'DESCRIPTION_LENGTH'      => 'Enter your descriptions here, it may contain no more than <strong>%d</strong> characters.',
 	'DETAILS'                 => 'Details',
-	'DISALLOWED_EXTENSION'    => 'Не разрешено разширение на изборажението',
 	'DO_NOT_RATE_IMAGE'         => 'Don’t rate image',
 
 	'EDIT_COMMENT'             => 'Edit comment',
@@ -137,6 +136,7 @@ $lang = array_merge($lang, array(
 
 	'GALLERY_IMAGE'  => 'Изображение',
 	'GALLERY_IMAGES' => 'Изображения',
+	'GALLERY_TOOLS' => 'Инструменти на галерията',
 	'GALLERY_VIEWS'  => 'Прегледи',
 
 	'IGNORE_NOTUPTODATE_MESSAGE'   => 'Напомни ми след 7 дни',
@@ -149,6 +149,7 @@ $lang = array_merge($lang, array(
 	'IMAGE_INSERTED'               => 'Изображението добавено',
 	'IMAGE_LOCKED'                 => 'Съжаляваме, но това изображение е заключено. Вече не можете да го коментирате.',
 	'IMAGE_NAME'                   => 'Име на изображение',
+	'IMAGE_NAME_TOO_LONG'          => 'Името на изображението е твърде дълго.',
 	'IMAGE_NOT_EXIST'              => 'Това изображение не съществува.',
 	'IMAGE_NOT_APPROVED'           => 'За одобрение',
 	'IMAGE_PCT'                    => '%.2f%% от всички изображения',
@@ -196,6 +197,9 @@ $lang = array_merge($lang, array(
 	'NO_IMAGES_FOUND'       => 'Не са намерени изображения.',
 	'NO_NEW_IMAGES'         => 'Няма нови изображения',
 	'NO_IMAGES_LONG'        => 'В този албум няма изображения.',
+	'NO_CONTEST'            => 'Конкурсът на този албум не беше намерен.',
+	'NO_MIMETYPE_MATCHED'   => 'Типът на файла на изображението не може да бъде определен.',
+	'NO_EXTENSION_MATCHED'  => 'Разширението на файла на изображението не се поддържа.',
 	'NOT_ALLOWED_FILE_TYPE' => 'Този тип файлове не е позволен',
 	'NOT_RATED'             => 'не е оценено',
 
@@ -364,11 +368,13 @@ $lang = array_merge($lang, array(
 		2 => '%s изображения са преместени',
 	),
 
-	'QUICK_MOD'        => 'Изберете модераторско действие',
-	'WRONG_FILESIZE'   => 'Изображението е по-голямо от лимита!',
+	'GALLERY_QUICK_MOD'        => 'Изберете модераторско действие',
 	'UNREAD_IMAGES'    => 'непрегледани изображения',
 	'NO_UNREAD_IMAGES' => 'Няма непрегледани изображения',
 
 	// Versions 1.2.1 additions
 	'GALLERY_DROP'     => 'Пуснете изображенията си тук',
+	'GALLERY_UPLOAD_CANCEL' => 'Отказ',
+	'GALLERY_UPLOAD_START'  => 'Стартиране',
+	'UPLOAD_TO_ALBUM'       => 'Качване в „%s“',
 ));

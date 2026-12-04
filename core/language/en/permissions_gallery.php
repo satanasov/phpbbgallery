@@ -26,4 +26,5 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	'ACL_A_GALLERY_MANAGE'		=> 'Can manage the phpBB Gallery adjustments',
 	'ACL_A_GALLERY_ALBUMS'		=> 'Can add/edit albums and permissions',
+	'ACL_A_GALLERY_CLEANUP'	=> 'Can clean up the phpBB Gallery',
 ));

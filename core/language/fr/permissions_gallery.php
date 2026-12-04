@@ -43,4 +43,5 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	'ACL_A_GALLERY_MANAGE'		=> 'Peut gérer les paramètres de la galerie photos.',
 	'ACL_A_GALLERY_ALBUMS'		=> 'Peut gérer (ajouter, modifier & supprimer) les albums et les permissions.',
+	'ACL_A_GALLERY_CLEANUP'	=> 'Peut nettoyer la galerie photos.',
 ));

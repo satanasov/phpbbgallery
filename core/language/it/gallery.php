@@ -116,7 +116,6 @@ $lang = array_merge($lang, array(
 	'DESC_TOO_LONG'					=> 'La tua descrizione è troppo lunga',
 	'DESCRIPTION_LENGTH'			=> 'Inserisci qui la tua descrizione, non può contenere più di <strong>%d</strong> caratteri.',
 	'DETAILS'						=> 'Dettagli',
-	'DISALLOWED_EXTENSION'			=> 'Quest’estensione di immagine non è permessa',
 	'DO_NOT_RATE_IMAGE'				=> 'Non valutare immagine',
 
 	'EDIT_COMMENT'					=> 'Modifica commento',
@@ -137,6 +136,7 @@ $lang = array_merge($lang, array(
 
 	'GALLERY_IMAGE'					=> 'Immagine',
 	'GALLERY_IMAGES'					=> 'Immagini',
+	'GALLERY_TOOLS'					=> 'Strumenti della galleria',
 	'GALLERY_VIEWS'					=> 'Visualizzazioni',
 
 	'IGNORE_NOTUPTODATE_MESSAGE'		=> 'Ricordamelo il 7 giorni',
@@ -149,6 +149,7 @@ $lang = array_merge($lang, array(
 	'IMAGE_INSERTED'					=> 'Immagine inserita',
 	'IMAGE_LOCKED'						=> 'Spiacente, quest’immagine è bloccata. Non si può più commentare quest’immagine.',
 	'IMAGE_NAME'						=> 'Nome immagine',
+	'IMAGE_NAME_TOO_LONG'				=> 'Il nome dell’immagine è troppo lungo.',
 	'IMAGE_NOT_EXIST'					=> 'Quest’immagine non esiste.',
 	'IMAGE_NOT_APPROVED'				=> 'Per approvazione',
 	'IMAGE_PCT'							=> '%.2f%% di tutte le immagini',
@@ -196,6 +197,9 @@ $lang = array_merge($lang, array(
 	'NO_IMAGES_FOUND'				=> 'Nessuna immagine trovata.',
 	'NO_NEW_IMAGES'					=> 'Nessuna nuova immagine',
 	'NO_IMAGES_LONG'				=> 'Non ci sono immagini in quest’album.',
+	'NO_CONTEST'					=> 'Il concorso di questo album non è stato trovato.',
+	'NO_MIMETYPE_MATCHED'			=> 'Non è stato possibile determinare il tipo del file immagine.',
+	'NO_EXTENSION_MATCHED'			=> 'L’estensione del file immagine non è supportata.',
 	'NOT_ALLOWED_FILE_TYPE'			=> 'Questo tipo di file non è permesso',
 	'NOT_RATED'						=> 'non valutata',
 
@@ -365,11 +369,13 @@ $lang = array_merge($lang, array(
 		2	=> 	'%s immagini spostate',
 	),
 
-	'QUICK_MOD'	=> 'Seleziona azione di moderazione',
-	'WRONG_FILESIZE'	=> 'L’immagine è più grande del limite!',
+	'GALLERY_QUICK_MOD'	=> 'Seleziona azione di moderazione',
 	'UNREAD_IMAGES'		=> 'Immagini non viste',
 	'NO_UNREAD_IMAGES'	=> 'Nessuna immagine non vista',
 
 	// Versions 1.2.1 addiotions
 	'GALLERY_DROP'		=> 'Lascia qui le tue immagini',
+	'GALLERY_UPLOAD_CANCEL' => 'Annulla',
+	'GALLERY_UPLOAD_START'  => 'Avvia',
+	'UPLOAD_TO_ALBUM'       => 'Carica in "%s"',
 ));

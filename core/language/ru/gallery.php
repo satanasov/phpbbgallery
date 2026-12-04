@@ -110,7 +110,6 @@ $lang = array_merge($lang, array(
 	'DESC_TOO_LONG'					=> 'Описание слишком длинное',
 	'DESCRIPTION_LENGTH'			=> 'Введите описание (не более <strong>%d</strong> символов).',
 	'DETAILS'						=> 'Информация',
-	'DISALLOWED_EXTENSION'			=> 'Изображение с таким расширением не разрешено',
 	'DO_NOT_RATE_IMAGE'				=> 'Нет оценки',
 
 	'EDIT_COMMENT'					=> 'Редактировать комментарий',
@@ -131,6 +130,7 @@ $lang = array_merge($lang, array(
 
 	'GALLERY_IMAGE'					=> 'Фото',
 	'GALLERY_IMAGES'				=> 'Фотографии',
+	'GALLERY_TOOLS'				=> 'Инструменты галереи',
 	'GALLERY_VIEWS'					=> 'Просмотры',
 	'IGNORE_NOTUPTODATE_MESSAGE'	=> 'Напомнить через неделю',
 	'IMAGE_ALREADY_REPORTED'		=> 'Фото уже обжаловано.',
@@ -142,6 +142,7 @@ $lang = array_merge($lang, array(
 	'IMAGE_INSERTED'				=> 'Фото вставлено',
 	'IMAGE_LOCKED'					=> 'Фото блокировано. Вы не можете оставлять к нему комментарии.',
 	'IMAGE_NAME'					=> 'Название',
+	'IMAGE_NAME_TOO_LONG'			=> 'Слишком длинное название фотографии.',
 	'IMAGE_NOT_EXIST'				=> 'Фото не найдено.',
 	'IMAGE_NOT_APPROVED'			=> 'На утверждение',
 	'IMAGE_PCT'						=> '%.2f%% всех фотографий',
@@ -186,6 +187,9 @@ $lang = array_merge($lang, array(
 	'NO_IMAGES_FOUND'				=> 'Фото не найдены.',
 	'NO_NEW_IMAGES'					=> 'Нет новых фотографий',
 	'NO_IMAGES_LONG'				=> 'Этот альбом пуст.',
+	'NO_CONTEST'					=> 'Конкурс этого альбома не найден.',
+	'NO_MIMETYPE_MATCHED'			=> 'Не удалось определить тип файла изображения.',
+	'NO_EXTENSION_MATCHED'			=> 'Расширение файла изображения не поддерживается.',
 	'NOT_ALLOWED_FILE_TYPE'			=> 'Этот тип файла не разрешён',
 	'NOT_RATED'						=> 'не оценено',
 	'NO_WRITE_ACCESS'				=> 'Директория для загрузки фото не имеет прав на запись файлов.<br>Пожалуйста, связитесь с администратором!',
@@ -340,11 +344,13 @@ $lang = array_merge($lang, array(
 		1	=>	'Фото перемещено',
 		2	=> 	'%s фото перемещено',
 	),
-	'WRONG_FILESIZE'	=> 'Размер файла превышает лимит!',
-	'QUICK_MOD'		=> 'Выбрать действие',
+	'GALLERY_QUICK_MOD'		=> 'Выбрать действие',
 	'UNREAD_IMAGES'		=> 'Непросмотренные фото',
 	'NO_UNREAD_IMAGES'	=> 'Нет непросмотренных фото',
 
 	// Versions 1.2.1 additions
 	'GALLERY_DROP'		=> 'Перетащите сюда ваши фото',
+	'GALLERY_UPLOAD_CANCEL' => 'Отмена',
+	'GALLERY_UPLOAD_START'  => 'Начать',
+	'UPLOAD_TO_ALBUM'       => 'Загрузить в «%s»',
 ));

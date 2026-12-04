@@ -10,6 +10,7 @@ services:
         calls:
             - [set_user_loader, ['@user_loader']]
             - [set_config, ['@config']]
+            - [set_gallery_auth, ['@phpbbgallery.core.auth']]
         tags:
             - { name: notification.type }
     phpbbgallery.core.notification.image_approved:
@@ -55,5 +56,6 @@ services:
         calls:
             - [set_user_loader, ['@user_loader']]
             - [set_config, ['@config']]
+            - [set_gallery_auth, ['@phpbbgallery.core.auth']]
         tags:
             - { name: notification.type }

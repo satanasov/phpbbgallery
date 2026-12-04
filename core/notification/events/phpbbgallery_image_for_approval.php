@@ -48,6 +48,14 @@ class phpbbgallery_image_for_approval extends \phpbb\notification\type\base
 		$this->user_loader = $user_loader;
 	}
 
+	/** @var \phpbbgallery\core\auth\auth */
+	protected $gallery_auth;
+
+	public function set_gallery_auth(\phpbbgallery\core\auth\auth $gallery_auth)
+	{
+		$this->gallery_auth = $gallery_auth;
+	}
+
 	/**
 	* Is this type available to the current user (defines whether or not it will be shown in the UCP Edit notification options)
 	*
@@ -55,7 +63,9 @@ class phpbbgallery_image_for_approval extends \phpbb\notification\type\base
 	*/
 	public function is_available()
 	{
-		return true;
+		// Only members who may approve images in an album receive this notification.
+		$this->gallery_auth->load_user_permissions($this->user->data['user_id']);
+		return !empty($this->gallery_auth->acl_album_ids('m_status'));
 	}
 
 	/**
@@ -155,7 +165,7 @@ class phpbbgallery_image_for_approval extends \phpbb\notification\type\base
 	 */
 	public function get_url()
 	{
-		return $this->get_data('album_id') ? append_sid($this->phpbb_root_path . 'gallery/album/' . $this->get_data('album_id')) : $this->get_data('album_url');
+		return $this->get_data('album_id') ? append_sid($this->phpbb_root_path . 'app.' . $this->php_ext . '/gallery/album/' . (int) $this->get_data('album_id')) : $this->get_data('album_url');
 	}
 
 	/**

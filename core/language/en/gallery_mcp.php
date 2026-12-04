@@ -64,6 +64,7 @@ $lang = array_merge($lang, array(
 	'QUEUE_STATUS_0'				=> 'The image is waiting for approval.',
 	'QUEUE_STATUS_1'				=> 'The image is approved.',
 	'QUEUE_STATUS_2'				=> 'The image is locked.',
+	'QUEUE_STATUS_3'				=> 'The upload of the image has not been finished.',
 
 	'QUEUES_A_APPROVE'				=> 'Approve images',
 	'QUEUES_A_APPROVE2'				=> 'Approve images?',
@@ -75,6 +76,7 @@ $lang = array_merge($lang, array(
 	'QUEUES_A_LOCK2'				=> 'Lock images?',
 	'QUEUES_A_LOCK2_CONFIRM'		=> 'Are you sure, you want to lock these images?',
 	'QUEUES_A_MOVE'					=> 'Move images',
+	'QUEUES_A_MOVE2_CONFIRM'		=> 'Are you sure you want to move this image?',
 	'QUEUES_A_UNAPPROVE'			=> 'Unapprove images',
 	'QUEUES_A_UNAPPROVE2'			=> 'Unapprove images?',
 	'QUEUES_A_UNAPPROVE2_CONFIRM'	=> 'Are you sure, you want to unapprove these images?',

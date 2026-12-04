@@ -97,6 +97,9 @@ class manage
 	/** @var string */
 	protected $contests_table;
 
+	/** @var string */
+	protected $rates_table;
+
 	/**
 	 * manage constructor.
 	 * @param \phpbb\user $user
@@ -120,6 +123,7 @@ class manage
 	 * @param $permissions_table
 	 * @param $moderators_table
 	 * @param $contests_table
+	 * @param $rates_table
 	 */
 	public function __construct(\phpbb\user $user, \phpbb\language\language $language,
 								\phpbb\request\request $request, \phpbb\db\driver\driver_interface $db,
@@ -130,7 +134,7 @@ class manage
 								\phpbbgallery\core\config $gallery_config,
 								\phpbbgallery\core\contest $gallery_contest, \phpbbgallery\core\report $gallery_report,
 								\phpbbgallery\core\log $gallery_log, \phpbbgallery\core\notification $gallery_notification,
-								$albums_table, $images_table, $comments_table, $permissions_table, $moderators_table, $contests_table)
+								$albums_table, $images_table, $comments_table, $permissions_table, $moderators_table, $contests_table, $rates_table)
 	{
 		$this->user = $user;
 		$this->language = $language;
@@ -154,6 +158,7 @@ class manage
 		$this->permissions_table = $permissions_table;
 		$this->moderators_table = $moderators_table;
 		$this->contests_table = $contests_table;
+		$this->rates_table = $rates_table;
 	}
 
 	public function set_user($user_id)
@@ -517,31 +522,30 @@ class manage
 				WHERE album_id = ' . (int) $album_id;
 			$this->db->sql_query($sql);
 
-/*			if ($album_data_sql['album_type'] == $phpbb_ext_gallery_core_album::TYPE_CONTEST)
+			if ($album_data_sql['album_type'] == (int) \phpbbgallery\core\block::TYPE_CONTEST)
 			{
 				// Setting the contest id to the contest id is not really received well by some dbs. ;)
 				$contest_id = $contest_data['contest_id'];
 				unset($contest_data['contest_id']);
 
 				$sql = 'UPDATE ' . $this->contests_table . '
-					SET ' . $db->sql_build_array('UPDATE', $contest_data) . '
+					SET ' . $this->db->sql_build_array('UPDATE', $contest_data) . '
 					WHERE contest_id = ' . (int) $contest_id;
-				$db->sql_query($sql);
+				$this->db->sql_query($sql);
 				if ($reset_marked_images)
 				{
 					// If the old contest is finished, but the new one isn't, we need to remark the images!
 					$sql = 'UPDATE ' . $this->images_table . '
 						SET image_contest_rank = 0,
 							image_contest_end = 0,
-							image_contest = ' . phpbb_ext_gallery_core_image::IN_CONTEST . '
+							image_contest = ' . (int) \phpbbgallery\core\block::IN_CONTEST . '
 						WHERE image_album_id = ' . (int) $album_id;
-					$db->sql_query($sql);
+					$this->db->sql_query($sql);
 				}
 
 				// Add it back
 				$contest_data['contest_id'] = $contest_id;
 			}
-*/
 			// Add it back
 			$album_data['album_id'] = $album_id;
 
@@ -974,6 +978,14 @@ class manage
 
 		if (!empty($deleted_images))
 		{
+			$sql = 'DELETE FROM ' . $this->comments_table . '
+				WHERE ' . $this->db->sql_in_set('comment_image_id', $deleted_images);
+			$this->db->sql_query($sql);
+			$sql = 'DELETE FROM ' . $this->rates_table . '
+				WHERE ' . $this->db->sql_in_set('rate_image_id', $deleted_images);
+			$this->db->sql_query($sql);
+			$this->gallery_notification->delete_images($deleted_images);
+			$this->gallery_report->delete_images($deleted_images);
 			$this->gallery_image->delete_images($deleted_images, $filenames);
 		}
 

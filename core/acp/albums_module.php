@@ -70,7 +70,7 @@ class albums_module
 		add_form_key($form_key);
 
 		$action		= $request->variable('action', '');
-		$update		= (isset($_POST['update'])) ? true : false;
+		$update		= $request->is_set_post('update');
 		$album_id	= $request->variable('a', 0);
 
 		$this->parent_id	= $request->variable('parent_id', 0);
@@ -121,7 +121,7 @@ class albums_module
 						'type_action'			=> $request->variable('type_action', ''),
 						'album_status'			=> $request->variable('album_status', (int) \phpbbgallery\core\block::ALBUM_OPEN),
 						'album_parents'			=> '',
-						'album_name'			=> utf8_normalize_nfc($request->variable('album_name', '', true)),
+						'album_name'			=> utf8_encode_ucr(utf8_normalize_nfc($request->variable('album_name', '', true))),
 						'album_desc'			=> utf8_normalize_nfc($request->variable('album_desc', '', true)),
 						'album_desc_uid'		=> '',
 						'album_desc_options'	=> 7,
@@ -374,7 +374,7 @@ class albums_module
 							'parent_id'				=> $this->parent_id,
 							'album_type'			=> (int) \phpbbgallery\core\block::TYPE_UPLOAD,
 							'album_status'			=> (int) \phpbbgallery\core\block::ALBUM_OPEN,
-							'album_name'			=> utf8_normalize_nfc($request->variable('album_name', '', true)),
+							'album_name'			=> utf8_encode_ucr(utf8_normalize_nfc($request->variable('album_name', '', true))),
 							'album_desc'			=> '',
 							'album_image'			=> '',
 							'album_watermark'		=> true,

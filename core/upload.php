@@ -121,6 +121,8 @@ class upload
 	private $file_descriptions = array();
 	private $file_names = array();
 	private $file_rotating = array();
+	/** @var array Names from the archive, by the name the entry was extracted under */
+	private $zip_entry_names = array();
 
 	var $min_width = 0;
 	var $min_height = 0;
@@ -178,6 +180,8 @@ class upload
 		//$this->upload = new \fileupload();
 		//$this->upload->fileupload('', $this->get_allowed_types(), (4 * $this->gallery_config->get('max_filesize')));
 		$this->file_upload->set_allowed_extensions($this->get_allowed_types());
+		// Core words its upload errors (DISALLOWED_EXTENSION, DISALLOWED_CONTENT, ...) in this file.
+		$this->language->add_lang('posting');
 
 		$this->album_id = (int) $album_id;
 		$this->file_limit = (int) $num_files;
@@ -234,27 +238,32 @@ class upload
 	*/
 	public function upload_zip()
 	{
-		if (!class_exists('compress_zip'))
+		$tmp_dir = $this->gallery_url->path('import') . 'tmp_' . unique_id() . '/';
+
+		// The import directory is only created by the acpimport extension, so make sure it exists
+		if (!is_dir($this->gallery_url->path('import')))
 		{
-			include_once($this->root_path . 'includes/functions_compress.' . $this->php_ext);
+			@mkdir($this->gallery_url->path('import'), 0755, true);
 		}
 
-		$tmp_dir = $this->gallery_url->path('import') . 'tmp_' . md5(unique_id()) . '/';
-
 		$this->zip_file->clean_filename('unique_ext');
-		$this->zip_file->move_file(substr($this->gallery_url->path('import_noroot'), 0, -1), false, false, CHMOD_ALL);
-		if (!empty($this->zip_file->error))
+		if (!$this->zip_file->move_file(substr($this->gallery_url->path('import_noroot'), 0, -1), false, false, CHMOD_ALL) || !empty($this->zip_file->error))
 		{
+			$this->language->add_lang('posting');
+			$zip_errors = (!empty($this->zip_file->error)) ? $this->zip_file->error : array($this->language->lang('GENERAL_UPLOAD_ERROR', $this->gallery_url->path('import_noroot')));
 			$this->zip_file->remove();
-			$this->new_error($this->language->lang('UPLOAD_ERROR', $this->zip_file->get('uploadname'), implode('<br />&raquo; ', $this->zip_file->error)));
+			$this->new_error($this->language->lang('UPLOAD_ERROR', $this->zip_file->get('uploadname'), implode('<br />&raquo; ', $zip_errors)));
 			return false;
 		}
 
-		$compress = new \compress_zip('r', $this->zip_file->get('destination_file'));
-		$compress->extract($tmp_dir);
-		$compress->close();
+		$extracted = $this->extract_zip($this->zip_file->get('destination_file'), $tmp_dir);
 
 		$this->zip_file->remove();
+
+		if (!$extracted)
+		{
+			return false;
+		}
 
 		// Remove zip from allowed extensions
 		$this->file_upload->set_allowed_extensions($this->get_allowed_types(false, true));
@@ -263,6 +272,87 @@ class upload
 
 		// Read zip from allowed extensions
 		$this->file_upload->set_allowed_extensions($this->get_allowed_types());
+	}
+
+	/**
+	 * Extract a zip archive into a flat temporary directory.
+	 * Entry names are never trusted: absolute paths and parent directory segments are
+	 * rejected, and every file is written by its base name only.
+	 *
+	 * @param string $archive Path to the zip archive
+	 * @param string $tmp_dir Target directory, with trailing slash
+	 * @return bool
+	 */
+	protected function extract_zip($archive, $tmp_dir)
+	{
+		$this->language->add_lang('posting');
+		$uploadname = $this->zip_file->get('uploadname');
+
+		if (!class_exists('ZipArchive'))
+		{
+			$this->new_error($this->language->lang('UPLOAD_ERROR', $uploadname, $this->language->lang('GENERAL_UPLOAD_ERROR', $this->gallery_url->path('import_noroot'))));
+			return false;
+		}
+
+		$zip = new \ZipArchive();
+		if ($zip->open($archive) !== true)
+		{
+			$this->new_error($this->language->lang('UPLOAD_ERROR', $uploadname, $this->language->lang('GENERAL_UPLOAD_ERROR', $this->gallery_url->path('import_noroot'))));
+			return false;
+		}
+
+		if (!is_dir($tmp_dir) && !@mkdir($tmp_dir, 0755, true))
+		{
+			$zip->close();
+			$this->new_error($this->language->lang('UPLOAD_ERROR', $uploadname, $this->language->lang('GENERAL_UPLOAD_ERROR', $this->gallery_url->path('import_noroot'))));
+			return false;
+		}
+
+		for ($i = 0; $i < $zip->numFiles; $i++)
+		{
+			$name = (string) $zip->getNameIndex($i);
+			$normalized = str_replace('\\', '/', $name);
+
+			// Directory entries carry no data, the files inside them are listed separately
+			if ($normalized === '' || substr($normalized, -1) === '/')
+			{
+				continue;
+			}
+
+			if ($normalized[0] === '/' || strpos($normalized, ':') !== false || in_array('..', explode('/', $normalized), true))
+			{
+				$this->new_error($this->language->lang('UPLOAD_ERROR', $uploadname, $this->language->lang('INVALID_FILENAME', utf8_htmlspecialchars($name))));
+				continue;
+			}
+
+			$base_name = basename($normalized);
+			if ($base_name === '' || $base_name[0] === '.')
+			{
+				continue;
+			}
+
+			// Write the entry under a generated name that every file system accepts, which also keeps
+			// entries from different folders apart. The name from the archive becomes the image name.
+			$extension = strtolower(pathinfo($base_name, PATHINFO_EXTENSION));
+			$disk_name = 'entry_' . $i . (preg_match('#^[a-z0-9]+$#', $extension) ? '.' . $extension : '');
+			$this->zip_entry_names[$disk_name] = $base_name;
+
+			$stream = $zip->getStream($name);
+			if ($stream === false)
+			{
+				continue;
+			}
+			$target = @fopen($tmp_dir . $disk_name, 'wb');
+			if ($target !== false)
+			{
+				stream_copy_to_stream($stream, $target);
+				fclose($target);
+			}
+			fclose($stream);
+		}
+		$zip->close();
+
+		return true;
 	}
 
 	/**
@@ -290,27 +380,22 @@ class upload
 					$file_info = array(
 						'type'	=> $this->tools->mimetype_by_filename($file),
 						'size'	=> filesize($current_dir . $file),
-						'realname' => $file
+						// Escaped like the name of a file sent through the upload form.
+						'realname' => utf8_htmlspecialchars(isset($this->zip_entry_names[$file]) ? $this->zip_entry_names[$file] : $file),
 					);
 					$this->file = $this->file_upload->handle_upload('files.types.local', $current_dir . $file, $file_info);
 					if ($this->file->error)
 					{
 						$this->new_error($this->language->lang('UPLOAD_ERROR', $this->file->get('uploadname'), implode('<br />&raquo; ', $this->file->error)));
 					}
-					$image_id = $this->prepare_file();
-
-					if ($image_id)
+					// prepare_file() reports its own errors.
+					else if ($image_id = $this->prepare_file())
 					{
 						$this->uploaded_files++;
 						$this->images[] = (int) $image_id;
 					}
-					else
-					{
-						if ($this->file->error)
-						{
-							$this->new_error($this->language->lang('UPLOAD_ERROR', $this->file->get('uploadname'), implode('<br />&raquo; ', $this->file->error)));
-						}
-					}
+					// A refused entry is not moved, so remove it here to let the folder go.
+					@unlink($current_dir . $file);
 				}
 				else
 				{
@@ -365,7 +450,13 @@ class upload
 			'image_desc_bitfield'		=> $message_parser->bbcode_bitfield,
 			'image_time'				=> time() + $this->file_count,
 		);
-		$new_image_name = $this->get_name();
+		$new_image_name = utf8_encode_ucr($this->get_name());
+		if (utf8_strlen($new_image_name) > 255)
+		{
+			// The image keeps the name taken from the file.
+			$this->new_error($this->language->lang('UPLOAD_ERROR', $this->image_data[$image_id]['image_name'], $this->language->lang('IMAGE_NAME_TOO_LONG')));
+			$new_image_name = '';
+		}
 		if (($new_image_name != '') && ($new_image_name != $this->image_data[$image_id]['image_name']))
 		{
 			$sql_ary = array_merge($sql_ary, array(
@@ -441,7 +532,7 @@ class upload
 			$this->new_error($this->language->lang('UPLOAD_ERROR', $this->file->get('uploadname'), implode('<br />&raquo; ', $this->file->error)));
 			return false;
 		}
-		@chmod($this->file->get('destination_file'), 0655);
+		@chmod($this->file->get('destination_file'), 0644);
 		$additional_sql_data = array();
 		$file = $this->file;
 
@@ -490,16 +581,26 @@ class upload
 			}
 		}
 
-		if ($this->file->get('filesize') > (1.2 * $this->max_filesize))
+		// Only an image that is written again may arrive larger than the limit; the written file is checked below.
+		$rewritten = $this->tools->rotated || $this->tools->resized;
+		if ($this->file->get('filesize') > ($rewritten ? $this->max_filesize : $this->gallery_config->get('max_filesize')))
 		{
 			$this->file->remove();
 			$this->new_error($this->language->lang('UPLOAD_ERROR', $this->file->get('uploadname'), $this->language->lang('BAD_UPLOAD_FILE_SIZE')));
 			return false;
 		}
 
-		if ($this->tools->rotated || $this->tools->resized)
+		if ($rewritten)
 		{
 			$this->tools->write_image($this->file->get('destination_file'), $this->gallery_config->get('jpg_quality'), true);
+
+			clearstatcache(true, $this->file->get('destination_file'));
+			if (@filesize($this->file->get('destination_file')) > $this->gallery_config->get('max_filesize'))
+			{
+				$this->file->remove();
+				$this->new_error($this->language->lang('UPLOAD_ERROR', $this->file->get('uploadname'), $this->language->lang('BAD_UPLOAD_FILE_SIZE')));
+				return false;
+			}
 		}
 
 		// Everything okay, now add the file to the database and return the image_id
@@ -541,7 +642,8 @@ class upload
 	 */
 	public function file_to_database($additional_sql_ary)
 	{
-		$image_name = str_replace("_", "_", utf8_substr($this->file->get('uploadname'), 0, utf8_strrpos($this->file->get('uploadname'), '.')));
+		// The upload name arrives escaped already.
+		$image_name = utf8_encode_ucr(utf8_substr($this->file->get('uploadname'), 0, utf8_strrpos($this->file->get('uploadname'), '.')));
 
 		$sql_ary = array_merge(array(
 			'image_name'			=> $image_name,
@@ -748,12 +850,14 @@ class upload
 		$sql = 'SELECT *
 			FROM ' . $this->images_table . '
 			WHERE image_status = ' . (int) $this->block->get_image_status_orphan() . '
+				AND image_user_id = ' . (int) $this->user->data['user_id'] . '
+				AND image_album_id = ' . (int) $this->album_id . '
 				AND ' . $this->db->sql_in_set('image_id', $image_ids);
 		$result = $this->db->sql_query($sql);
 
 		while ($row = $this->db->sql_fetchrow($result))
 		{
-			if ($filenames[$row['image_id']] == substr($row['image_filename'], 0, 8))
+			if (isset($filenames[$row['image_id']]) && $filenames[$row['image_id']] == substr($row['image_filename'], 0, 8))
 			{
 				$this->images[] = (int) $row['image_id'];
 				$this->image_data[(int) $row['image_id']] = $row;

@@ -23,6 +23,7 @@ class main_listener implements EventSubscriberInterface
 	{
 		return array(
 			'core.user_setup'						=> 'load_language_on_setup',
+			'core.permissions'						=> 'add_permissions',
 			'core.page_header'						=> 'add_page_header_link',
 			'core.memberlist_view_profile'	       => 'user_profile_galleries',
 			//'core.generate_profile_fields_template_data_before'	       => 'profile_fields',
@@ -106,6 +107,20 @@ class main_listener implements EventSubscriberInterface
 			));
 		}
 	}
+
+	/**
+	 * List the administrator permissions of the gallery in the ACP permission and role forms.
+	 * Their names are in permissions_gallery.php, which phpBB loads on those pages.
+	 */
+	public function add_permissions($event)
+	{
+		$permissions = $event['permissions'];
+		$permissions['a_gallery_manage'] = array('lang' => 'ACL_A_GALLERY_MANAGE', 'cat' => 'misc');
+		$permissions['a_gallery_albums'] = array('lang' => 'ACL_A_GALLERY_ALBUMS', 'cat' => 'misc');
+		$permissions['a_gallery_cleanup'] = array('lang' => 'ACL_A_GALLERY_CLEANUP', 'cat' => 'misc');
+		$event['permissions'] = $permissions;
+	}
+
 	public function add_page_header_link($event)
 	{
 		if ($this->gallery_config->get('disp_gallery_icon') == 1)

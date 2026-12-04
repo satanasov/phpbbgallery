@@ -116,7 +116,6 @@ $lang = array_merge($lang, array(
 	'DESC_TOO_LONG'           => 'Je omschrijving is te lang',
 	'DESCRIPTION_LENGTH'      => 'Je kan hier een omschrijving invoeren, deze mag niet meer dan <strong>%d</strong> karakters bevatten.',
 	'DETAILS'                 => 'Details',
-	'DISALLOWED_EXTENSION'    => 'De afbeeldingsextensie is niet toegestaan',
 	'DO_NOT_RATE_IMAGE'         => 'Beoordeel afbeeldingen niet',
 
 	'EDIT_COMMENT'             => 'Wijzig reactie',
@@ -137,6 +136,7 @@ $lang = array_merge($lang, array(
 
 	'GALLERY_IMAGE'  => 'Afbeelding',
 	'GALLERY_IMAGES' => 'Afbeeldingen',
+	'GALLERY_TOOLS' => 'Galerijhulpmiddelen',
 	'GALLERY_VIEWS'  => 'Weergaves',
 
 	'IGNORE_NOTUPTODATE_MESSAGE'   => 'Herinner mij over 7 dagen weer',
@@ -149,6 +149,7 @@ $lang = array_merge($lang, array(
 	'IMAGE_INSERTED'               => 'Afbeelding ingevoerd',
 	'IMAGE_LOCKED'                 => 'Sorry, deze afbeelding is gesloten. Je kan geen reacties meer plaatsen op deze afbeelding.',
 	'IMAGE_NAME'                   => 'Afbeeldingsnaam',
+	'IMAGE_NAME_TOO_LONG'          => 'De naam van de afbeelding is te lang.',
 	'IMAGE_NOT_EXIST'              => 'Deze afbeelding bestaat niet.',
 	'IMAGE_NOT_APPROVED'           => 'Ter goedkeuring',
 	'IMAGE_PCT'                    => '%.2f%% van alle afbeeldingen',
@@ -196,6 +197,9 @@ $lang = array_merge($lang, array(
 	'NO_IMAGES_FOUND'       => 'Geen afbeldingen gevonden.',
 	'NO_NEW_IMAGES'         => 'Geen nieuwe afbeeldingen',
 	'NO_IMAGES_LONG'        => 'Er zijn geen afbeeldingen in dit album.',
+	'NO_CONTEST'            => 'De wedstrijd van dit album is niet gevonden.',
+	'NO_MIMETYPE_MATCHED'   => 'Het type van het afbeeldingsbestand kon niet worden bepaald.',
+	'NO_EXTENSION_MATCHED'  => 'De extensie van het afbeeldingsbestand wordt niet ondersteund.',
 	'NOT_ALLOWED_FILE_TYPE' => 'Dit bestandstype is niet toegestaan',
 	'NOT_RATED'             => 'Niet beoordeeld',
 
@@ -364,12 +368,14 @@ $lang = array_merge($lang, array(
 		2 => '%s afbeeldingen verplaatst',
 	),
 
-	'QUICK_MOD'      => 'Selecteer moderator actie',
-	'WRONG_FILESIZE' => 'De afbeeldingsgrootte is groter dan toegestaan!',
+	'GALLERY_QUICK_MOD'      => 'Selecteer moderator actie',
 
 	'UNREAD_IMAGES'    => 'Unviewed images',
 	'NO_UNREAD_IMAGES' => 'No unviewed images',
 
 	// Versions 1.2.1 additions
 	'GALLERY_DROP'     => 'Plaats je afbeeldingen hier',
+	'GALLERY_UPLOAD_CANCEL' => 'Annuleren',
+	'GALLERY_UPLOAD_START'  => 'Starten',
+	'UPLOAD_TO_ALBUM'       => 'Uploaden naar "%s"',
 ));

@@ -166,6 +166,14 @@ class search
 		}
 		$this->language->add_lang(array('gallery'), 'phpbbgallery/core');
 		$this->language->add_lang('search');
+
+		// Is user able to search? Has search been disabled?
+		if (!$this->auth->acl_get('u_search') || !$this->config['load_search'])
+		{
+			$this->template->assign_var('S_NO_SEARCH', true);
+			trigger_error('NO_SEARCH');
+		}
+
 		/**
 		* Build the sort options
 		*/
@@ -187,6 +195,14 @@ class search
 			$sort_by_text['lc'] = $this->language->lang('NEW_COMMENT');
 			$sort_by_sql['lc'] = 'image_last_comment';
 		}
+		if (!isset($sort_by_sql[$sort_key]))
+		{
+			$sort_key = 't';
+		}
+		if (!in_array($sort_dir, array('a', 'd'), true))
+		{
+			$sort_dir = 'd';
+		}
 		$this->gallery_auth->load_user_permissions($this->user->data['user_id']);
 
 		$s_limit_days = $s_sort_key = $s_sort_dir = $u_sort_param = '';
@@ -200,6 +216,7 @@ class search
 		);
 		if ($keywords || $username || $user_id || $search_id || $submit)
 		{
+			$user_id_ary = array();
 			// Let's resolve username to user id ... or array of them.
 			if ($username)
 			{
@@ -214,7 +231,6 @@ class search
 					AND user_type IN (' . USER_NORMAL . ', ' . USER_FOUNDER . ')';
 				$result = $this->db->sql_query_limit($sql, 100);
 
-				$user_id_ary = [];
 				while ($row = $this->db->sql_fetchrow($result))
 				{
 					$user_id_ary[] = (int) $row['user_id'];
@@ -228,6 +244,8 @@ class search
 			if (!empty($user_id))
 			{
 				$sql_where[] =  $this->db->sql_in_set('i.image_user_id', $user_id);
+				// A search by member would name the uploaders of a running contest.
+				$sql_where[] = 'i.image_contest = ' . (int) \phpbbgallery\core\block::NO_CONTEST;
 			}
 			// if we search in an existing search result just add the additional keywords. But we need to use "all search terms"-mode
 			// so we can keep the old keywords in their old mode, but add the new ones as required words
@@ -272,14 +290,12 @@ class search
 			}
 			$sql_where[] = $search_query;
 
-			if (empty($search_album))
-			{
-				$sql_where[] = $this->db->sql_in_set('i.image_album_id', $this->gallery_auth->acl_album_ids('i_view'));
-			}
-			else
-			{
-				$sql_where[] = $this->db->sql_in_set('i.image_album_id', $search_album);
-			}
+			$view_album_ids = array_values(array_diff(array_map('intval', $this->gallery_auth->acl_album_ids('i_view')), $this->gallery_auth->get_exclude_zebra()));
+			$requested_album_ids = array_filter(array_map('intval', $search_album));
+			$search_album = empty($requested_album_ids) ? $view_album_ids : array_values(array_intersect($requested_album_ids, $view_album_ids));
+			$sql_where[] = $this->db->sql_in_set('i.image_album_id', $search_album, false, true);
+			$sql_where[] = 'i.image_status <> ' . (int) \phpbbgallery\core\block::STATUS_UNAPPROVED;
+			$sql_where[] = 'i.image_status <> ' . (int) \phpbbgallery\core\block::STATUS_ORPHAN;
 			$sql_array['WHERE'] = implode(' and ', array_filter($sql_where));
 			$sql_array['SELECT'] = 'COUNT(i.image_id) as count';
 
@@ -293,7 +309,7 @@ class search
 			{
 				trigger_error('NO_SEARCH_RESULTS');
 			}
-			$sql_array['SELECT'] = '*, a.album_name, a.album_status, a.album_user_id, a.album_id';
+			$sql_array['SELECT'] = 'i.*, a.album_name, a.album_status, a.album_user_id, a.album_id';
 			$sql_array['LEFT_JOIN']	= array(
 				array(
 					'FROM'		=> array($this->albums_table => 'a'),
@@ -301,10 +317,10 @@ class search
 				)
 			);
 			$sql_array['ORDER_BY'] = $sql_order;
-			$sql_array['GROUP_BY'] = $sort_by_sql[$sort_key] . ', i.image_id, a.album_id';
 
 			$sql = $this->db->sql_build_query('SELECT', $sql_array);
 			$result = $this->db->sql_query_limit($sql, $this->gallery_config->get('items_per_page'), $start);
+			$rowset = array();
 			while ($row = $this->db->sql_fetchrow($result))
 			{
 				$rowset[] = $row;
@@ -347,12 +363,6 @@ class search
 				'SEARCH_MATCHES'	=> $this->language->lang('FOUND_SEARCH_MATCHES', $search_count),
 			));
 			return $this->helper->render('gallery/search_results.html', $this->language->lang('GALLERY'));
-		}
-		// Is user able to search? Has search been disabled?
-		if (!$this->auth->acl_get('u_search') || !$this->config['load_search'])
-		{
-			$this->template->assign_var('S_NO_SEARCH', true);
-			trigger_error('NO_SEARCH');
 		}
 		$this->template->assign_block_vars('navlinks', array(
 			'FORUM_NAME'	=> $this->language->lang('SEARCH'),

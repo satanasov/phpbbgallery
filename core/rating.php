@@ -191,7 +191,7 @@ class rating
 		{
 			$sql = 'SELECT *
 				FROM ' . $this->albums_table . '
-				WHERE album_id = ' . (int) $this->image_data('album_id');
+				WHERE album_id = ' . (int) $this->image_data('image_album_id');
 			$result = $this->db->sql_query($sql);
 			$this->album_data = $this->db->sql_fetchrow($result);
 			$this->db->sql_freeresult($result);
@@ -218,20 +218,22 @@ class rating
 			//@todo: self::MODE_STARS:
 			case self::MODE_SELECT:
 			default:
-				// @TODO We do not have contests for now
-				/*if ($this->album_data('contest_id'))
+				// Outside the rating time of a contest, say when the rating starts or when it ended.
+				if (!$this->contest_rating_open())
 				{
-					if (time() < ($this->album_data('contest_start') + $this->album_data('contest_rating')))
+					$album = $this->album_data(true);
+					$rating_start = $album['contest_start'] + $album['contest_rating'];
+					$contest_end = $album['contest_start'] + $album['contest_end'];
+					if (time() < $rating_start)
 					{
-						$template->assign_var('GALLERY_NO_RATING_MESSAGE', $user->lang('CONTEST_RATING_STARTS', $user->format_date(($this->album_data('contest_start') + $this->album_data('contest_rating')), false, true)));
-						return;
+						$this->template->assign_var('CONTEST_RATING', $this->language->lang('CONTEST_RATING_STARTS', $this->user->format_date($rating_start, false, true)));
 					}
-					if (($this->album_data('contest_start') + $this->album_data('contest_end')) < time())
+					else
 					{
-						$template->assign_var('GALLERY_NO_RATING_MESSAGE', $user->lang('CONTEST_RATING_ENDED', $user->format_date(($this->album_data('contest_start') + $this->album_data('contest_end')), false, true)));
-						return;
+						$this->template->assign_var('CONTEST_RATING', $this->language->lang('CONTEST_RATING_ENDED', $this->user->format_date($contest_end, false, true)));
 					}
-				}*/
+					return;
+				}
 				for ($i = 1; $i <= $this->gallery_config->get('max_rating'); $i++)
 				{
 					$this->template->assign_block_vars('rate_scale', array(
@@ -322,7 +324,24 @@ class rating
 	*/
 	public function is_able()
 	{
-		return $this->is_allowed(); //&& phpbb_ext_gallery_core_contest::is_step('rate', $this->album_data(true));
+		return $this->is_allowed() && $this->contest_rating_open();
+	}
+
+	/**
+	* Is the rating of the album open?
+	* In a contest album only between "Rating start" and the end of the contest.
+	*
+	* @return	bool
+	*/
+	private function contest_rating_open()
+	{
+		$album = $this->album_data(true);
+		if (empty($album['contest_id']) || !isset($album['contest_start']))
+		{
+			return true;
+		}
+		$now = time();
+		return ($now >= $album['contest_start'] + $album['contest_rating']) && ($now < $album['contest_start'] + $album['contest_end']);
 	}
 
 	/**
@@ -422,7 +441,7 @@ class rating
 			$image_ids = (int) $image_ids;
 		}
 
-		$sql = 'SELECT rate_image_id, COUNT(rate_user_ip) image_rates, AVG(rate_point) image_rate_avg, SUM(rate_point) image_rate_points
+		$sql = 'SELECT rate_image_id, COUNT(rate_user_ip) image_rates, AVG(rate_point * 1.0) image_rate_avg, SUM(rate_point) image_rate_points
 			FROM ' . $this->rates_table . '
 			WHERE ' . $this->db->sql_in_set('rate_image_id', $image_ids, false, true) . '
 			GROUP BY rate_image_id';

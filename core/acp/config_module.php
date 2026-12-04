@@ -14,6 +14,13 @@ namespace phpbbgallery\core\acp;
 
 class config_module
 {
+	/** @var \phpbb\language\language */
+	public $language;
+	public $new_config;
+	public $tpl_name;
+	public $page_title;
+	public $u_action;
+
 	/**
 	* This function is called, when the main() function is called.
 	* You can use this function to add your language files, check for a valid mode, unset config options and more.
@@ -37,7 +44,7 @@ class config_module
 		$this->language = $phpbb_container->get('language');
 		$this->language->add_lang(array('gallery', 'gallery_acp'), 'phpbbgallery/core');
 
-		$submit = (isset($_POST['submit'])) ? true : false;
+		$submit = $request->is_set_post('submit');
 		$form_key = 'acp_time';
 		add_form_key($form_key);
 
@@ -52,7 +59,7 @@ class config_module
 		// Init gallery configs class
 		$phpbb_gallery_configs = new \phpbbgallery\core\config($config);
 		$this->new_config = $phpbb_gallery_configs->get_all();
-		$cfg_array = (isset($_REQUEST['config'])) ? utf8_normalize_nfc($request->variable('config', array('' => ''), true)) : $this->new_config;
+		$cfg_array = $request->is_set_post('config') ? utf8_normalize_nfc($request->variable('config', array('' => ''), true)) : $this->new_config;
 		$error = array();
 
 		// We validate the complete config if whished
@@ -116,6 +123,8 @@ class config_module
 							WHERE bbcode_tag = '" . $db->sql_escape($sql_ary['bbcode_tag']) . "'";
 						$db->sql_query($sql);
 						$cache->destroy('sql', BBCODES_TABLE);
+						// Posts are rendered from the text formatter cache, which still holds the old template.
+						$phpbb_container->get('text_formatter.cache')->invalidate();
 					}
 				}
 				if ((strpos($config_name, 'watermark') !== false) && ($phpbb_gallery_configs->get($config_name) != $config_value))
@@ -339,7 +348,7 @@ class config_module
 			'vars'	=> array(
 				'' => array(),
 				'GALLERY_CONFIG'	=> array(
-					'items_per_page'		=> array('lang' => 'ITEMS_PER_PAGE',		'validate' => 'int',	'type' => 'text:7:3',		'explain' => true),
+					'items_per_page'		=> array('lang' => 'ITEMS_PER_PAGE',		'validate' => 'int:1',	'type' => 'text:7:3',		'explain' => true),
 					'allow_comments'		=> array('lang' => 'COMMENT_SYSTEM',		'validate' => 'bool',	'type' => 'radio:yes_no'),
 					'comment_user_control'	=> array('lang' => 'COMMENT_USER_CONTROL',	'validate' => 'bool',	'type' => 'radio:yes_no',	'explain' => true),
 					'comment_length'		=> array('lang' => 'COMMENT_MAX_LENGTH',	'validate' => 'int',	'type' => 'text:7:5',		'append' => 'CHARACTERS'),
@@ -371,8 +380,8 @@ class config_module
 					'allow_rotate'			=> array('lang' => 'ROTATE_IMAGES',			'validate' => 'bool',	'type' => 'radio:yes_no'),
 					'jpg_quality'			=> array('lang' => 'JPG_QUALITY',			'validate' => 'int',	'type' => 'text:7:5',		'explain' => true),
 					//'medium_cache'			=> array('lang' => 'MEDIUM_CACHE',			'validate' => 'bool',	'type' => 'radio:yes_no'),
-					'medium_width'			=> array('lang' => 'RSZ_WIDTH',				'validate' => 'int',	'type' => 'text:7:4',		'append' => 'PIXELS'),
-					'medium_height'			=> array('lang' => 'RSZ_HEIGHT',			'validate' => 'int',	'type' => 'text:7:4',		'append' => 'PIXELS'),
+					'medium_width'			=> array('lang' => 'RSZ_WIDTH',				'validate' => 'int:1',	'type' => 'text:7:4',		'append' => 'PIXELS'),
+					'medium_height'			=> array('lang' => 'RSZ_HEIGHT',			'validate' => 'int:1',	'type' => 'text:7:4',		'append' => 'PIXELS'),
 					'allow_gif'				=> array('lang' => 'GIF_ALLOWED',			'validate' => 'bool',	'type' => 'radio:yes_no'),
 					'allow_jpg'				=> array('lang' => 'JPG_ALLOWED',			'validate' => 'bool',	'type' => 'radio:yes_no'),
 					'allow_png'				=> array('lang' => 'PNG_ALLOWED',			'validate' => 'bool',	'type' => 'radio:yes_no'),
@@ -386,8 +395,8 @@ class config_module
 				'THUMBNAIL_SETTINGS'	=> array(
 					//'thumbnail_cache'		=> array('lang' => 'THUMBNAIL_CACHE',		'validate' => 'bool',	'type' => 'radio:yes_no'),
 					'gdlib_version'			=> array('lang' => 'GD_VERSION',			'validate' => 'int',	'type' => 'custom',			'method' => 'gd_radio'),
-					'thumbnail_width'		=> array('lang' => 'THUMBNAIL_WIDTH',		'validate' => 'int',	'type' => 'text:7:3',		'append' => 'PIXELS'),
-					'thumbnail_height'		=> array('lang' => 'THUMBNAIL_HEIGHT',		'validate' => 'int',	'type' => 'text:7:3',		'append' => 'PIXELS'),
+					'thumbnail_width'		=> array('lang' => 'THUMBNAIL_WIDTH',		'validate' => 'int:1',	'type' => 'text:7:3',		'append' => 'PIXELS'),
+					'thumbnail_height'		=> array('lang' => 'THUMBNAIL_HEIGHT',		'validate' => 'int:1',	'type' => 'text:7:3',		'append' => 'PIXELS'),
 					'thumbnail_quality'		=> array('lang' => 'THUMBNAIL_QUALITY',		'validate' => 'int',	'type' => 'text:7:3',		'explain' => true,	'append' => 'PERCENT'),
 					//'thumbnail_infoline'	=> array('lang' => 'INFO_LINE',				'validate' => 'bool',	'type' => 'radio:yes_no'),
 				),
@@ -661,8 +670,9 @@ class config_module
 	 */
 	function bbcode_tpl($value)
 	{
-		global $phpbb_gallery_url;
-		$gallery_url = $phpbb_gallery_url->path('full');
+		global $config;
+		// The routes need app.php unless URL rewriting is on, as in the template the migration installs.
+		$gallery_url = generate_board_url() . '/' . ($config['enable_mod_rewrite'] ? '' : 'app.php/') . 'gallery/';
 
 		if ($value == 'image_page')
 		{

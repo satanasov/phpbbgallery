@@ -256,7 +256,8 @@ class album
 
 		$image_counter = $album_data['album_images'];
 
-		$user_id = $this->user->data['user_id'];
+		// Guests share one user id, so none of them owns a waiting image.
+		$user_id = !empty($this->user->data['is_registered']) ? (int) $this->user->data['user_id'] : 0;
 		$album_owner_id = $album_data['album_user_id'];
 
 		if ($this->auth->acl_check('m_status', $album_id, $album_owner_id))
@@ -276,15 +277,6 @@ class album
 			$result = $this->db->sql_query($sql);
 			$image_counter = (int) $this->db->sql_fetchfield('total_images');
 			$this->db->sql_freeresult($result);
-		}
-
-		if (in_array($sort_key, array('r', 'ra')))
-		{
-			$sql_help_sort = ', image_id ' . (($sort_dir == 'd') ? 'ASC' : 'DESC');
-		}
-		else
-		{
-			$sql_help_sort = ', image_id ' . (($sort_dir == 'd') ? 'DESC' : 'ASC');
 		}
 
 		$limit_days = array();
@@ -315,7 +307,21 @@ class album
 			$sort_by_text['lc'] = $this->language->lang('NEW_COMMENT');
 			$sort_by_sql['lc'] = 'image_last_comment';
 		}
+		// A running contest keeps its order and its uploaders hidden until the end.
+		if (!empty($album_data['contest_marked']) && !$this->auth->acl_check('m_status', $album_id, $album_owner_id))
+		{
+			unset($sort_by_text['ra'], $sort_by_sql['ra'], $sort_by_text['r'], $sort_by_sql['r'], $sort_by_text['u'], $sort_by_sql['u']);
+		}
+		// gen_sort_selects() resets an unknown or hidden sort key and direction to the first option.
 		gen_sort_selects($limit_days, $sort_by_text, $sort_days, $sort_key, $sort_dir, $s_limit_days, $s_sort_key, $s_sort_dir, $u_sort_param);
+		if (in_array($sort_key, array('r', 'ra')))
+		{
+			$sql_help_sort = ', image_id ' . (($sort_dir == 'd') ? 'ASC' : 'DESC');
+		}
+		else
+		{
+			$sql_help_sort = ', image_id ' . (($sort_dir == 'd') ? 'DESC' : 'ASC');
+		}
 		$sql_sort_order = $sort_by_sql[$sort_key] . ' ' . (($sort_dir == 'd') ? 'DESC' : 'ASC');
 
 		$this->template->assign_block_vars('imageblock', array(
@@ -358,7 +364,8 @@ class album
 			$image_data['rating'] = '0';//@todo: $rating->get_image_rating(false, false);
 			//@todo: unset($rating);
 
-			$s_user_allowed = (($image_data['image_user_id'] == $this->user->data['user_id']) && ($album_status != (int) \phpbbgallery\core\block::ALBUM_LOCKED));
+			// All guests share one user id, so only a registered uploader owns an image.
+			$s_user_allowed = (($image_data['image_user_id'] == $this->user->data['user_id']) && !empty($this->user->data['is_registered']) && ($album_status != (int) \phpbbgallery\core\block::ALBUM_LOCKED));
 
 			switch ($this->gallery_config->get('link_thumbnail'))
 			{
@@ -392,7 +399,7 @@ class album
 			$this->template->assign_block_vars('imageblock.image', array(
 				'IMAGE_ID'            => (int) $image_data['image_id'],
 				'U_IMAGE'             => $action_image,
-				'UC_IMAGE_NAME'       => $show_imagename ? htmlspecialchars_decode($image_data['image_name'], ENT_COMPAT) : false,
+				'UC_IMAGE_NAME'       => $show_imagename ? $image_data['image_name'] : false,
 				'U_ALBUM'             => $show_album ? $this->helper->route('phpbbgallery_core_album', array('album_id' => (int) $album_data['album_id'])) : false,
 				'ALBUM_NAME'          => $show_album ? $album_data['album_name'] : false,
 				'IMAGE_VIEWS'         => $show_views ? (int) $image_data['image_view_count'] : -1,
@@ -457,6 +464,14 @@ class album
 		$album_id = (int) $album_id;
 		$this->language->add_lang(array('gallery'), 'phpbbgallery/core');
 
+		try
+		{
+			$this->loader->load($album_id);
+		}
+		catch (\Exception $e)
+		{
+			throw new \phpbb\exception\http_exception(404, 'ALBUM_NOT_EXIST');
+		}
 		$album_data = $this->loader->get($album_id);
 
 		$this->check_permissions($album_id, $album_data['album_user_id'], $album_data['album_auth_access']);
@@ -495,7 +510,9 @@ class album
 			$s_hidden_fields = '';
 			confirm_box(false, $lang, $s_hidden_fields);
 		}
-		//return $this->helper->render('gallery/moderate_approve.html', $this->language->lang('GALLERY'));
+
+		// "No" on the confirmation goes back to the album.
+		return new \Symfony\Component\HttpFoundation\RedirectResponse($this->helper->route('phpbbgallery_core_album', array('album_id' => (int) $album_id)));
 	}
 
 	/**
