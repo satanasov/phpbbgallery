@@ -487,6 +487,11 @@ class search
 		if ($user > 0)
 		{
 			$sql_ary['WHERE'] .= ' and image_user_id = ' . (int) $user;
+			// A list of another member's images would name the uploaders of a running contest.
+			if ((int) $user !== (int) $this->user->data['user_id'])
+			{
+				$sql_ary['WHERE'] .= ' AND image_contest = ' . (int) \phpbbgallery\core\block::NO_CONTEST;
+			}
 		}
 		// Guests share one user id, so none of them owns a waiting image.
 		$user_id = !empty($this->user->data['is_registered']) ? (int) $this->user->data['user_id'] : 0;
@@ -614,7 +619,9 @@ class search
 		$exclude_albums = $this->gallery_auth->get_exclude_zebra();
 		// Guests share one user id, so none of them owns a waiting image.
 		$user_id = !empty($this->user->data['is_registered']) ? (int) $this->user->data['user_id'] : 0;
+		// The order of a running contest stays hidden until its end.
 		$sql_array['WHERE'] = 'image_rate_avg <> 0
+			AND image_contest = ' . (int) \phpbbgallery\core\block::NO_CONTEST . '
 			AND image_status <> ' . (int) \phpbbgallery\core\block::STATUS_ORPHAN . '
 			AND ((' . $this->db->sql_in_set('image_album_id', array_diff($this->gallery_auth->acl_album_ids('i_view'), $exclude_albums), false, true) . '
 					AND (image_status <> ' . (int) \phpbbgallery\core\block::STATUS_UNAPPROVED . ' OR image_user_id = ' . $user_id . '))

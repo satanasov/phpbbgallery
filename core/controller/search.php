@@ -244,6 +244,8 @@ class search
 			if (!empty($user_id))
 			{
 				$sql_where[] =  $this->db->sql_in_set('i.image_user_id', $user_id);
+				// A search by member would name the uploaders of a running contest.
+				$sql_where[] = 'i.image_contest = ' . (int) \phpbbgallery\core\block::NO_CONTEST;
 			}
 			// if we search in an existing search result just add the additional keywords. But we need to use "all search terms"-mode
 			// so we can keep the old keywords in their old mode, but add the new ones as required words
