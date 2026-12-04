@@ -70,7 +70,7 @@ class albums_module
 		add_form_key($form_key);
 
 		$action		= $request->variable('action', '');
-		$update		= (isset($_POST['update'])) ? true : false;
+		$update		= $request->is_set_post('update');
 		$album_id	= $request->variable('a', 0);
 
 		$this->parent_id	= $request->variable('parent_id', 0);
