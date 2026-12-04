@@ -157,7 +157,8 @@ class user
 		$sql = 'SELECT *
 			FROM ' . $this->gallery_users_table . '
 			WHERE user_id = ' . (int) $this->user_id;
-		$result = $this->db->sql_query($sql, 30);
+		// Not cached: the row holds the settings and permissions, which must apply at once.
+		$result = $this->db->sql_query($sql);
 		if ($row = $this->db->sql_fetchrow($result))
 		{
 			$this->data = $this->validate_data($row);
