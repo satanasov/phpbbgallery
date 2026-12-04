@@ -581,16 +581,26 @@ class upload
 			}
 		}
 
-		if ($this->file->get('filesize') > (1.2 * $this->max_filesize))
+		// Only an image that is written again may arrive larger than the limit; the written file is checked below.
+		$rewritten = $this->tools->rotated || $this->tools->resized;
+		if ($this->file->get('filesize') > ($rewritten ? $this->max_filesize : $this->gallery_config->get('max_filesize')))
 		{
 			$this->file->remove();
 			$this->new_error($this->language->lang('UPLOAD_ERROR', $this->file->get('uploadname'), $this->language->lang('BAD_UPLOAD_FILE_SIZE')));
 			return false;
 		}
 
-		if ($this->tools->rotated || $this->tools->resized)
+		if ($rewritten)
 		{
 			$this->tools->write_image($this->file->get('destination_file'), $this->gallery_config->get('jpg_quality'), true);
+
+			clearstatcache(true, $this->file->get('destination_file'));
+			if (@filesize($this->file->get('destination_file')) > $this->gallery_config->get('max_filesize'))
+			{
+				$this->file->remove();
+				$this->new_error($this->language->lang('UPLOAD_ERROR', $this->file->get('uploadname'), $this->language->lang('BAD_UPLOAD_FILE_SIZE')));
+				return false;
+			}
 		}
 
 		// Everything okay, now add the file to the database and return the image_id
