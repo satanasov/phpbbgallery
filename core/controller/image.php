@@ -965,9 +965,10 @@ class image
 			}
 
 			$move_to_personal = $this->request->variable('move_to_personal', 0);
-			if ($move_to_personal)
+			$personal_album_id = 0;
+			// The form no longer offers this, so only a moderator who may move images can use it.
+			if ($move_to_personal && $this->gallery_auth->acl_check('m_move', $album_id, $album_data['album_user_id']))
 			{
-				$personal_album_id = 0;
 				if ($this->user->data['user_id'] != $image_data['image_user_id'])
 				{
 					$image_user = $this->gallery_user;
@@ -985,7 +986,7 @@ class image
 					$personal_album_id = $this->gallery_user->get_data('personal_album_id');
 					if (!$personal_album_id && $this->gallery_auth->acl_check('i_upload', $this->gallery_auth->get_own_album()))
 					{
-						$personal_album_id = $this->album->generate_personal_album($image_data['image_username'], $image_data['image_user_id'], $image_data['image_user_colour'], phpbb_gallery::$user);
+						$personal_album_id = $this->album->generate_personal_album($image_data['image_username'], $image_data['image_user_id'], $image_data['image_user_colour'], $this->gallery_user);
 					}
 				}
 
