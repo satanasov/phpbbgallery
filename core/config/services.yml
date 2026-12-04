@@ -74,6 +74,7 @@ services:
             - '%phpbbgallery.tables.gallery_permissions%'
             - '%phpbbgallery.tables.gallery_moderators%'
             - '%phpbbgallery.tables.gallery_contests%'
+            - '%phpbbgallery.tables.gallery_rates%'
     phpbbgallery.core.misc:
         class: phpbbgallery\core\misc
         arguments:
