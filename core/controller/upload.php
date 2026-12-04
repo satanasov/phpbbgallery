@@ -495,7 +495,7 @@ class upload
 				$description_array = $this->request->variable('message', array(''), true);
 				foreach ($description_array as $var)
 				{
-					if (strlen($var) > $this->gallery_config->get('description_length'))
+					if (utf8_strlen($var) > $this->gallery_config->get('description_length'))
 					{
 						trigger_error($this->language->lang('DESC_TOO_LONG'));
 					}
