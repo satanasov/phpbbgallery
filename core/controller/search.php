@@ -166,6 +166,14 @@ class search
 		}
 		$this->language->add_lang(array('gallery'), 'phpbbgallery/core');
 		$this->language->add_lang('search');
+
+		// Is user able to search? Has search been disabled?
+		if (!$this->auth->acl_get('u_search') || !$this->config['load_search'])
+		{
+			$this->template->assign_var('S_NO_SEARCH', true);
+			trigger_error('NO_SEARCH');
+		}
+
 		/**
 		* Build the sort options
 		*/
@@ -352,12 +360,6 @@ class search
 				'SEARCH_MATCHES'	=> $this->language->lang('FOUND_SEARCH_MATCHES', $search_count),
 			));
 			return $this->helper->render('gallery/search_results.html', $this->language->lang('GALLERY'));
-		}
-		// Is user able to search? Has search been disabled?
-		if (!$this->auth->acl_get('u_search') || !$this->config['load_search'])
-		{
-			$this->template->assign_var('S_NO_SEARCH', true);
-			trigger_error('NO_SEARCH');
 		}
 		$this->template->assign_block_vars('navlinks', array(
 			'FORUM_NAME'	=> $this->language->lang('SEARCH'),
