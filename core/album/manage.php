@@ -522,31 +522,30 @@ class manage
 				WHERE album_id = ' . (int) $album_id;
 			$this->db->sql_query($sql);
 
-/*			if ($album_data_sql['album_type'] == $phpbb_ext_gallery_core_album::TYPE_CONTEST)
+			if ($album_data_sql['album_type'] == (int) \phpbbgallery\core\block::TYPE_CONTEST)
 			{
 				// Setting the contest id to the contest id is not really received well by some dbs. ;)
 				$contest_id = $contest_data['contest_id'];
 				unset($contest_data['contest_id']);
 
 				$sql = 'UPDATE ' . $this->contests_table . '
-					SET ' . $db->sql_build_array('UPDATE', $contest_data) . '
+					SET ' . $this->db->sql_build_array('UPDATE', $contest_data) . '
 					WHERE contest_id = ' . (int) $contest_id;
-				$db->sql_query($sql);
+				$this->db->sql_query($sql);
 				if ($reset_marked_images)
 				{
 					// If the old contest is finished, but the new one isn't, we need to remark the images!
 					$sql = 'UPDATE ' . $this->images_table . '
 						SET image_contest_rank = 0,
 							image_contest_end = 0,
-							image_contest = ' . phpbb_ext_gallery_core_image::IN_CONTEST . '
+							image_contest = ' . (int) \phpbbgallery\core\block::IN_CONTEST . '
 						WHERE image_album_id = ' . (int) $album_id;
-					$db->sql_query($sql);
+					$this->db->sql_query($sql);
 				}
 
 				// Add it back
 				$contest_data['contest_id'] = $contest_id;
 			}
-*/
 			// Add it back
 			$album_data['album_id'] = $album_id;
 
