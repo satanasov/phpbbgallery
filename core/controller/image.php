@@ -515,6 +515,9 @@ class image
 			//'U_POSTER_GALLERY_SEARCH'		=> $user_data['gallery_search'] ?? '',
 		));
 
+		// The rating form and the comment form both post this token.
+		add_form_key('gallery');
+
 		// Add ratings
 		if ($this->gallery_config->get('allow_rates'))
 		{
@@ -542,7 +545,6 @@ class image
 		$comments_disabled = (!$this->gallery_config->get('allow_comments') || ($this->gallery_config->get('comment_user_control') && !$image_data['image_allow_comments']));
 		if (!$comments_disabled && $this->gallery_auth->acl_check('c_post', $album_id, $album_data['album_user_id']) && ($album_data['album_status'] != $this->block->get_album_status_locked()) && (($image_data['image_status'] != $this->block->get_image_status_locked()) || $this->gallery_auth->acl_check('m_status', $album_id, $album_data['album_user_id'])))
 		{
-			add_form_key('gallery');
 			$this->language->add_lang('posting');
 			$this->url->_include('functions_posting', 'phpbb');
 
