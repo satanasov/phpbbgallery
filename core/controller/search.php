@@ -318,6 +318,7 @@ class search
 
 			$sql = $this->db->sql_build_query('SELECT', $sql_array);
 			$result = $this->db->sql_query_limit($sql, $this->gallery_config->get('items_per_page'), $start);
+			$rowset = array();
 			while ($row = $this->db->sql_fetchrow($result))
 			{
 				$rowset[] = $row;
