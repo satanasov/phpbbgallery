@@ -104,6 +104,7 @@ class main_event_test extends \phpbb_database_test_case
 	{
 		$this->assertEquals(array(
 			'core.user_setup',
+			'core.permissions',
 			'core.page_header',
 			'core.memberlist_view_profile','core.grab_profile_fields_data',
 		), array_keys(\phpbbgallery\core\event\main_listener::getSubscribedEvents()));

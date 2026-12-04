@@ -27,4 +27,5 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	'ACL_A_GALLERY_MANAGE'		=> 'Kan de phpBB Galerij instellingen beheren',
 	'ACL_A_GALLERY_ALBUMS'		=> 'Kan albums en permissies toevoegen/wijzigen',
+	'ACL_A_GALLERY_CLEANUP'	=> 'Kan de phpBB Galerij opschonen',
 ));

@@ -25,4 +25,5 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, array(
 	'ACL_A_GALLERY_MANAGE'		=> 'Может настраивать галерею',
 	'ACL_A_GALLERY_ALBUMS'		=> 'Может добавлять/редактировать альбомы и права доступа',
+	'ACL_A_GALLERY_CLEANUP'	=> 'Может выполнять очистку галереи',
 ));
