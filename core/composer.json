@@ -3,8 +3,8 @@
 	"type": "phpbb-extension",
 	"description": "phpBB Gallery",
 	"homepage": "https://github.com/satanasov/phpbbgallery",
-	"version": "3.4.1",
-	"time": "2026-11-21",
+	"version": "3.4.2",
+	"time": "2026-12-04",
 	"license": "GPL-2.0-only",
 	"authors": [
 		{
