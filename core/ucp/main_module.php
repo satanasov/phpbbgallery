@@ -832,13 +832,17 @@ class main_module
 			// Maybe we deleted all, so we have to empty phpbb_gallery::$user->get_data('personal_album_id')
 			if (in_array($phpbb_ext_gallery_user->get_data('personal_album_id'), $deleted_albums))
 			{
+				$deleted_personal_album_id = (int) $phpbb_ext_gallery_user->get_data('personal_album_id');
 				$phpbb_ext_gallery_user->update_data(array(
 					'personal_album_id'		=> 0,
+				));
+				$phpbb_container->get('profilefields.manager')->update_profile_field_data((int) $user->data['user_id'], array(
+					'pf_gallery_palbum'	=> 0,
 				));
 
 				$phpbb_ext_gallery_config->dec('num_pegas', 1);
 
-				if ($phpbb_ext_gallery_config->get('newest_pega_album_id') == $phpbb_ext_gallery_user->get_data('personal_album_id'))
+				if ($phpbb_ext_gallery_config->get('newest_pega_album_id') == $deleted_personal_album_id)
 				{
 					// Update the config for the statistic on the index
 					if ($phpbb_ext_gallery_config->get('num_pegas') > 0)
