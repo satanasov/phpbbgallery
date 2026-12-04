@@ -69,7 +69,8 @@ class gallery_logs_module
 			{
 				$log->delete_logs($marked);
 			}
-			else
+			// Answering No posts back without the log form's token, so just show the log again.
+			else if (!$request->is_set_post('cancel'))
 			{
 				// The confirmation page posts its own key, so the form key is checked on the first submit only.
 				if (!check_form_key('acp_logs'))
