@@ -312,14 +312,8 @@ class album
 		{
 			unset($sort_by_text['ra'], $sort_by_sql['ra'], $sort_by_text['r'], $sort_by_sql['r'], $sort_by_text['u'], $sort_by_sql['u']);
 		}
-		if (!isset($sort_by_sql[$sort_key]))
-		{
-			$sort_key = 't';
-		}
-		if (!in_array($sort_dir, array('a', 'd'), true))
-		{
-			$sort_dir = 'd';
-		}
+		// gen_sort_selects() resets an unknown or hidden sort key and direction to the first option.
+		gen_sort_selects($limit_days, $sort_by_text, $sort_days, $sort_key, $sort_dir, $s_limit_days, $s_sort_key, $s_sort_dir, $u_sort_param);
 		if (in_array($sort_key, array('r', 'ra')))
 		{
 			$sql_help_sort = ', image_id ' . (($sort_dir == 'd') ? 'ASC' : 'DESC');
@@ -328,7 +322,6 @@ class album
 		{
 			$sql_help_sort = ', image_id ' . (($sort_dir == 'd') ? 'DESC' : 'ASC');
 		}
-		gen_sort_selects($limit_days, $sort_by_text, $sort_days, $sort_key, $sort_dir, $s_limit_days, $s_sort_key, $s_sort_dir, $u_sort_param);
 		$sql_sort_order = $sort_by_sql[$sort_key] . ' ' . (($sort_dir == 'd') ? 'DESC' : 'ASC');
 
 		$this->template->assign_block_vars('imageblock', array(
