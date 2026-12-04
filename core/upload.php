@@ -178,6 +178,8 @@ class upload
 		//$this->upload = new \fileupload();
 		//$this->upload->fileupload('', $this->get_allowed_types(), (4 * $this->gallery_config->get('max_filesize')));
 		$this->file_upload->set_allowed_extensions($this->get_allowed_types());
+		// Core words its upload errors (DISALLOWED_EXTENSION, DISALLOWED_CONTENT, ...) in this file.
+		$this->language->add_lang('posting');
 
 		$this->album_id = (int) $album_id;
 		$this->file_limit = (int) $num_files;
