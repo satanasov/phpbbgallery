@@ -121,6 +121,8 @@ class upload
 	private $file_descriptions = array();
 	private $file_names = array();
 	private $file_rotating = array();
+	/** @var array Names from the archive, by the name the entry was extracted under */
+	private $zip_entry_names = array();
 
 	var $min_width = 0;
 	var $min_height = 0;
@@ -329,18 +331,18 @@ class upload
 				continue;
 			}
 
-			// Entries from different folders may share a name
-			if (file_exists($tmp_dir . $base_name))
-			{
-				$base_name = $i . '_' . $base_name;
-			}
+			// Write the entry under a generated name that every file system accepts, which also keeps
+			// entries from different folders apart. The name from the archive becomes the image name.
+			$extension = strtolower(pathinfo($base_name, PATHINFO_EXTENSION));
+			$disk_name = 'entry_' . $i . (preg_match('#^[a-z0-9]+$#', $extension) ? '.' . $extension : '');
+			$this->zip_entry_names[$disk_name] = $base_name;
 
 			$stream = $zip->getStream($name);
 			if ($stream === false)
 			{
 				continue;
 			}
-			$target = @fopen($tmp_dir . $base_name, 'wb');
+			$target = @fopen($tmp_dir . $disk_name, 'wb');
 			if ($target !== false)
 			{
 				stream_copy_to_stream($stream, $target);
@@ -378,27 +380,22 @@ class upload
 					$file_info = array(
 						'type'	=> $this->tools->mimetype_by_filename($file),
 						'size'	=> filesize($current_dir . $file),
-						'realname' => $file
+						// Escaped like the name of a file sent through the upload form.
+						'realname' => utf8_htmlspecialchars(isset($this->zip_entry_names[$file]) ? $this->zip_entry_names[$file] : $file),
 					);
 					$this->file = $this->file_upload->handle_upload('files.types.local', $current_dir . $file, $file_info);
 					if ($this->file->error)
 					{
 						$this->new_error($this->language->lang('UPLOAD_ERROR', $this->file->get('uploadname'), implode('<br />&raquo; ', $this->file->error)));
 					}
-					$image_id = $this->prepare_file();
-
-					if ($image_id)
+					// prepare_file() reports its own errors.
+					else if ($image_id = $this->prepare_file())
 					{
 						$this->uploaded_files++;
 						$this->images[] = (int) $image_id;
 					}
-					else
-					{
-						if ($this->file->error)
-						{
-							$this->new_error($this->language->lang('UPLOAD_ERROR', $this->file->get('uploadname'), implode('<br />&raquo; ', $this->file->error)));
-						}
-					}
+					// A refused entry is not moved, so remove it here to let the folder go.
+					@unlink($current_dir . $file);
 				}
 				else
 				{
