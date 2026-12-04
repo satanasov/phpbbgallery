@@ -197,6 +197,9 @@ $lang = array_merge($lang, array(
 	'NO_IMAGES_FOUND'       => 'Geen afbeldingen gevonden.',
 	'NO_NEW_IMAGES'         => 'Geen nieuwe afbeeldingen',
 	'NO_IMAGES_LONG'        => 'Er zijn geen afbeeldingen in dit album.',
+	'NO_CONTEST'            => 'De wedstrijd van dit album is niet gevonden.',
+	'NO_MIMETYPE_MATCHED'   => 'Het type van het afbeeldingsbestand kon niet worden bepaald.',
+	'NO_EXTENSION_MATCHED'  => 'De extensie van het afbeeldingsbestand wordt niet ondersteund.',
 	'NOT_ALLOWED_FILE_TYPE' => 'Dit bestandstype is niet toegestaan',
 	'NOT_RATED'             => 'Niet beoordeeld',
 

@@ -81,6 +81,7 @@ $lang = array_merge($lang, array(
 	'QUEUE_STATUS_0'				=> 'L’image est attente de validation.',
 	'QUEUE_STATUS_1'				=> 'L’image est validée.',
 	'QUEUE_STATUS_2'				=> 'L’image est verrouillée.',
+	'QUEUE_STATUS_3'				=> 'Le chargement de l’image n’a pas été terminé.',
 
 	'QUEUES_A_APPROVE'				=> 'Valider les images',
 	'QUEUES_A_APPROVE2'				=> 'Valider les images ?',

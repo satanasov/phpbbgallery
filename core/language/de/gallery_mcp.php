@@ -65,6 +65,7 @@ $lang = array_merge($lang, array(
 	'QUEUE_STATUS_0'				=> 'Das Bild wartet auf Freigabe.',
 	'QUEUE_STATUS_1'				=> 'Das Bild ist freigeschaltet.',
 	'QUEUE_STATUS_2'				=> 'Das Bild ist gesperrt.',
+	'QUEUE_STATUS_3'				=> 'Das Hochladen des Bildes wurde nicht abgeschlossen.',
 
 	'QUEUES_A_APPROVE'				=> 'Bilder freischalten',
 	'QUEUES_A_APPROVE2'				=> 'Bilder freischalten?',

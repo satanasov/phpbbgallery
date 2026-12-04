@@ -57,6 +57,7 @@ $lang = array_merge($lang, array(
 	'QUEUE_STATUS_0'				=> 'Это фото ожидает одобрения.',
 	'QUEUE_STATUS_1'				=> 'Это фото одобрено.',
 	'QUEUE_STATUS_2'				=> 'Это фото блокировано.',
+	'QUEUE_STATUS_3'				=> 'Загрузка фотографии не завершена.',
 	'QUEUES_A_APPROVE'				=> 'Одобрить фотографии',
 	'QUEUES_A_APPROVE2'				=> 'Одобрить фотографии?',
 	'QUEUES_A_APPROVE2_CONFIRM'		=> 'Подтвердите одобрение фотографий.',

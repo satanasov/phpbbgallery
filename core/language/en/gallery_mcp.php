@@ -64,6 +64,7 @@ $lang = array_merge($lang, array(
 	'QUEUE_STATUS_0'				=> 'The image is waiting for approval.',
 	'QUEUE_STATUS_1'				=> 'The image is approved.',
 	'QUEUE_STATUS_2'				=> 'The image is locked.',
+	'QUEUE_STATUS_3'				=> 'The upload of the image has not been finished.',
 
 	'QUEUES_A_APPROVE'				=> 'Approve images',
 	'QUEUES_A_APPROVE2'				=> 'Approve images?',

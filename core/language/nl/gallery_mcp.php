@@ -65,6 +65,7 @@ $lang = array_merge($lang, array(
 	'QUEUE_STATUS_0'				=> 'De afbeelding wacht op goedkeuring.',
 	'QUEUE_STATUS_1'				=> 'De afbeelding is goedgekeurd.',
 	'QUEUE_STATUS_2'				=> 'De afbeelding is gesloten.',
+	'QUEUE_STATUS_3'				=> 'Het uploaden van de afbeelding is niet voltooid.',
 
 	'QUEUES_A_APPROVE'				=> 'Afbeeldingen goedkeuren',
 	'QUEUES_A_APPROVE2'				=> 'Afbeeldingen goedkeuren?',
