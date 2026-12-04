@@ -485,6 +485,13 @@ class image
 		$user_id = $this->data['image_user_id'];
 		$this->users_data_array[$user_id]['username'] = ($this->data['image_username']) ? $this->data['image_username'] : $this->language->lang('GUEST');
 		$user_data = $this->users_data_array[$user_id] ?? [];
+		// Entries of a running contest stay anonymous, as on the album page.
+		if (!empty($this->data['image_contest']) && !$this->gallery_auth->acl_check('m_status', $album_id, $album_data['album_user_id'])
+			&& ($this->user->data['user_id'] != $this->data['image_user_id'] || $this->data['image_user_id'] == ANONYMOUS))
+		{
+			$user_id = ANONYMOUS;
+			$user_data = array('username' => $this->language->lang('CONTEST_USERNAME'));
+		}
 		$this->template->assign_vars(array(
 			'POSTER_FULL'     => get_username_string('full', $user_id, $user_data['username'] ?? '', $user_data['user_colour'] ?? ''),
 			'POSTER_COLOUR'   => get_username_string('colour', $user_id, $user_data['username'] ?? '', $user_data['user_colour'] ?? ''),
