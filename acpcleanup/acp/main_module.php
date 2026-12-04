@@ -78,7 +78,7 @@ class main_module
 		if ($prune && empty($prune_pattern))
 		{
 			$prune_pattern['image_album_id'] = implode(',', $request->variable('prune_album_ids', array(0)));
-			if (isset($_POST['prune_username_check']))
+			if ($request->is_set_post('prune_username_check'))
 			{
 				$usernames = $request->variable('prune_usernames', '', true);
 				$usernames = explode("\n", $usernames);
@@ -92,13 +92,13 @@ class main_module
 					user_get_id_name($user_ids, $usernames);
 					$prune_pattern['image_user_id'] = $user_ids;
 				}
-				if (isset($_POST['prune_anonymous']))
+				if ($request->is_set_post('prune_anonymous'))
 				{
 					$prune_pattern['image_user_id'][] = ANONYMOUS;
 				}
 				$prune_pattern['image_user_id'] = implode(',', $prune_pattern['image_user_id']);
 			}
-			if (isset($_POST['prune_time_check']))
+			if ($request->is_set_post('prune_time_check'))
 			{
 				$prune_time = explode('-', $request->variable('prune_time', ''));
 
@@ -107,15 +107,15 @@ class main_module
 					$prune_pattern['image_time'] = @gmmktime(0, 0, 0, (int) $prune_time[1], (int) $prune_time[2], (int) $prune_time[0]);
 				}
 			}
-			if (isset($_POST['prune_comments_check']))
+			if ($request->is_set_post('prune_comments_check'))
 			{
 				$prune_pattern['image_comments'] = $request->variable('prune_comments', 0);
 			}
-			if (isset($_POST['prune_ratings_check']))
+			if ($request->is_set_post('prune_ratings_check'))
 			{
 				$prune_pattern['image_rates'] = $request->variable('prune_ratings', 0);
 			}
-			if (isset($_POST['prune_rating_avg_check']))
+			if ($request->is_set_post('prune_rating_avg_check'))
 			{
 				$prune_pattern['image_rate_avg'] = (int) ($request->variable('prune_rating_avg', 0.0) * 100);
 			}
@@ -241,9 +241,9 @@ class main_module
 
 			trigger_error($message_string . adm_back_link($this->u_action));
 		}
-		else if ($delete || $prune || (isset($_POST['cancel'])))
+		else if ($delete || $prune || ($request->is_set_post('cancel')))
 		{
-			if (isset($_POST['cancel']))
+			if ($request->is_set_post('cancel'))
 			{
 				trigger_error($user->lang['CLEAN_GALLERY_ABORT'] . adm_back_link($this->u_action), E_USER_WARNING);
 			}
