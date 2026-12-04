@@ -123,6 +123,8 @@ class config_module
 							WHERE bbcode_tag = '" . $db->sql_escape($sql_ary['bbcode_tag']) . "'";
 						$db->sql_query($sql);
 						$cache->destroy('sql', BBCODES_TABLE);
+						// Posts are rendered from the text formatter cache, which still holds the old template.
+						$phpbb_container->get('text_formatter.cache')->invalidate();
 					}
 				}
 				if ((strpos($config_name, 'watermark') !== false) && ($phpbb_gallery_configs->get($config_name) != $config_value))
@@ -668,8 +670,9 @@ class config_module
 	 */
 	function bbcode_tpl($value)
 	{
-		global $phpbb_gallery_url;
-		$gallery_url = $phpbb_gallery_url->path('full');
+		global $config;
+		// The routes need app.php unless URL rewriting is on, as in the template the migration installs.
+		$gallery_url = generate_board_url() . '/' . ($config['enable_mod_rewrite'] ? '' : 'app.php/') . 'gallery/';
 
 		if ($value == 'image_page')
 		{
