@@ -447,6 +447,7 @@ class user
 					}
 				break;
 
+				case 'user_allow_comments':
 				case 'watch_own':
 				case 'watch_com':
 				case 'subscribe_pegas':
