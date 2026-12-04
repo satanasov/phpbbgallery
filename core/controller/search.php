@@ -280,7 +280,7 @@ class search
 			}
 			$sql_where[] = $search_query;
 
-			$view_album_ids = array_map('intval', $this->gallery_auth->acl_album_ids('i_view'));
+			$view_album_ids = array_values(array_diff(array_map('intval', $this->gallery_auth->acl_album_ids('i_view')), $this->gallery_auth->get_exclude_zebra()));
 			$requested_album_ids = array_filter(array_map('intval', $search_album));
 			$search_album = empty($requested_album_ids) ? $view_album_ids : array_values(array_intersect($requested_album_ids, $view_album_ids));
 			$sql_where[] = $this->db->sql_in_set('i.image_album_id', $search_album, false, true);

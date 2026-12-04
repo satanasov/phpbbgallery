@@ -678,6 +678,7 @@ class image
 					OR ' . $this->db->sql_in_set('image_album_id', $this->gallery_auth->acl_album_ids('m_status'), false, true) . '
 				)
 				AND ' . $this->db->sql_in_set('image_album_id', $public, true, true) . '
+				AND ' . $this->db->sql_in_set('image_album_id', $this->gallery_auth->get_exclude_zebra(), true, true) . '
 			ORDER BY ' . $sql_order;
 		$result = $this->db->sql_query_limit($sql, $sql_limit);
 
