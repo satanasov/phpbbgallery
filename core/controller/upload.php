@@ -380,9 +380,13 @@ class upload
 					{
 						$process->upload_file($count);
 					}
+					else
+					{
+						$process->quota_error();
+					}
 				}
 
-				if (!$process->uploaded_files)
+				if (!$process->uploaded_files && empty($process->errors))
 				{
 					$process->new_error($this->language->lang('UPLOAD_NO_FILE'));
 				}
