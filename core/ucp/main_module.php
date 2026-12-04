@@ -1016,8 +1016,9 @@ class main_module
 		$this->language = $phpbb_container->get('language');
 
 		$action = $request->variable('action', '');
-		$image_id_ary = $request->variable('image_id_ary', array(0));
-		$album_id_ary = $request->variable('album_id_ary', array(0));
+		// An empty checkbox value is read as 0, which would match every album subscription.
+		$image_id_ary = array_filter($request->variable('image_id_ary', array(0)));
+		$album_id_ary = array_filter($request->variable('album_id_ary', array(0)));
 		if (($image_id_ary || $album_id_ary) && ($action == 'unsubscribe'))
 		{
 			if (!$request->is_set_post('action') || !check_form_key('ucp_gallery'))
