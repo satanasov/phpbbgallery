@@ -99,6 +99,17 @@ O visitante (`await t.as('member')`):
 | `text()`, `message()` | o texto da página; o texto da caixa de mensagem do phpBB |
 | `page` | a página do Playwright, para o que a API não cobre |
 
+## Escrever para qualquer estilo e qualquer fórum
+
+Os fóruns dos laboratórios não usam todos o prosilver (o de releases usa o BBOOTS, com outras extensões ativas). Os casos têm de passar nos dois:
+- **Seletores pelo nome, não pela etiqueta**: `[type="submit"][name="post"]` serve o `<input>` do prosilver e o `<button>` do BBOOTS; `input[type="submit"][name="post"]` só o primeiro. Contar o que interessa na página toda (`a[href^="ed2k:"]`) e não dentro de um contentor de um estilo (`#preview`).
+- **Um botão tapado** por outro elemento (uma barra fixa, um aviso) é registado como `WARN`, com o elemento que o tapa, e o caso continua: o visitante também não lhe conseguia carregar.
+- **Erros de JavaScript** da página são `WARN` do caso.
+- **O que a versão oferece**: quando duas versões de uma extensão mudam a página (o envio rápido da Gallery 4.x e o "Continuar" da 3.4, as estrelas e a lista da avaliação), o caso segue o caminho que a página tem, e a mesma regressão passa nas duas.
+- **O que um teste não resolve**: o CAPTCHA (desligado no `setup`, com um comentário), o intervalo entre mensagens (`flood_interval` a 0) e o das pesquisas (`search_interval`, `search_anonymous_interval`).
+- **Dados de teste de outras extensões**: as pesquisas e as listas também mostram conteúdo de outros testes, às vezes hostil de propósito. Procurar com as palavras únicas do caso, com `terms=all`.
+- **O fórum de releases é lento** (todas as extensões, a pasta do Windows): um caso de cada vez, e o primeiro pedido depois de limpar a cache pode demorar mais de um minuto.
+
 ## Que casos escrever
 
 Para cada extensão, pensar como é usada num fórum real e depois como se tenta partir. No mínimo:

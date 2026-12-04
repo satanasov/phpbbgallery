@@ -110,9 +110,11 @@ class core_report_test extends core_base
     {
         $this->db->expects($this->atLeastOnce())->method('sql_query');
         $this->db->expects($this->any())->method('sql_fetchrow')
-            ->willReturnOnConsecutiveCalls(['image_album_id' => 1, 'image_id' => 2], false);
+            ->willReturnOnConsecutiveCalls(['image_album_id' => 1, 'image_id' => 2, 'image_name' => 'TestImage2'], false);
         $this->db->expects($this->once())->method('sql_freeresult');
-        $this->gallery_log->expects($this->any())->method('add_log');
+        $this->gallery_log->expects($this->once())
+            ->method('add_log')
+            ->with('moderator', 'reportclosed', 1, 2, ['LOG_GALLERY_REPORT_CLOSED', 'TestImage2']);
         $this->report->close_reports_by_image([2], 99);
     }
 
