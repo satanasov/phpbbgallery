@@ -635,7 +635,8 @@ class upload
 	 */
 	public function file_to_database($additional_sql_ary)
 	{
-		$image_name = utf8_encode_ucr(utf8_htmlspecialchars(utf8_substr($this->file->get('uploadname'), 0, utf8_strrpos($this->file->get('uploadname'), '.'))));
+		// The upload name arrives escaped already.
+		$image_name = utf8_encode_ucr(utf8_substr($this->file->get('uploadname'), 0, utf8_strrpos($this->file->get('uploadname'), '.')));
 
 		$sql_ary = array_merge(array(
 			'image_name'			=> $image_name,
