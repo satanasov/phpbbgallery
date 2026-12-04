@@ -44,11 +44,11 @@ class remove_rows_of_deleted_images extends migration
 			'DELETE FROM ' . $this->table_prefix . 'gallery_reports
 				WHERE report_image_id NOT IN (SELECT image_id FROM ' . $images_table . ')',
 			'DELETE FROM ' . $this->table_prefix . 'gallery_watch
-				WHERE image_id > 0
-					AND image_id NOT IN (SELECT image_id FROM ' . $images_table . ')',
+				WHERE image_id NOT IN (SELECT image_id FROM ' . $images_table . ')
+					AND image_id > 0',
 			'DELETE FROM ' . $this->table_prefix . 'gallery_watch
-				WHERE album_id > 0
-					AND album_id NOT IN (SELECT album_id FROM ' . $albums_table . ')',
+				WHERE album_id NOT IN (SELECT album_id FROM ' . $albums_table . ')
+					AND album_id > 0',
 		);
 
 		foreach ($queries as $sql)
