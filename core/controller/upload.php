@@ -179,6 +179,11 @@ class upload
 		}
 		$submit = $this->request->variable('submit', false);
 		$mode = $this->request->variable('mode', 'upload');
+		// The second step is only reached by submitting the first one, or its own form.
+		if ($mode !== 'upload_edit' || !$submit)
+		{
+			$mode = 'upload';
+		}
 		// So let's see if we have AJAX and use jQuery shit.
 		// We are going to use ajax upload only for registered users.
 		// Anons should suffer.
